@@ -2171,6 +2171,85 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
         ()=>toast("Non riesco a scaricare il file."))
     });
   };
+  /* ===== Sfoglia: il libro a pagine che si girano ===== */
+  {const fcss=document.createElement("style");fcss.textContent=`
+  #fb{position:fixed;inset:0;z-index:310;background:#17130e;display:none;flex-direction:column;color:#f3e7cf}
+  #fb.on{display:flex}
+  body.fbon .scrim{z-index:325}body.fbon .sheet{z-index:330}body.fbon .toast{z-index:340}
+  #fb .fbar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
+  #fb .fbar h3{flex:1;min-width:0;margin:0;font:700 14px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f3e7cf;text-transform:none;letter-spacing:.02em}
+  #fb .fbar button{min-width:40px;min-height:40px;border-radius:10px;background:rgba(255,255,255,.1);color:#f3e7cf;font:700 15px var(--body);padding:0 12px}
+  #fb .fstage{flex:1;min-height:0;position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+  #fb .fbook{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 10px 40px rgba(0,0,0,.65)}
+  #fb .fp{position:absolute;top:0;overflow:hidden;background:#fff}
+  #fb .fp img{position:absolute;left:0;display:block;max-width:none}
+  #fb .fp.ov{z-index:3;will-change:transform}
+  #fb .fp.ov::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 40%);pointer-events:none}
+  #fb .fpg{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+  #fb .fpg button{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.12);color:#f3e7cf;font:700 22px var(--body)}
+  #fb .fpg input{width:58px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f3e7cf;text-align:center;font:700 15px var(--body)}
+  #fb .fpg span{font-size:13px;opacity:.8;min-width:64px;text-align:center}
+  `;document.head.appendChild(fcss);
+  const fb=document.createElement("div");fb.id="fb";
+  fb.innerHTML=`<div class="fbar"><button id="fbx" aria-label="Chiudi">×</button><h3 id="fbt"></h3><button id="fbl">Scarica PDF</button></div><div class="fstage" id="fbs"><div class="fbook" id="fbk"></div></div><div class="fpg"><button id="fbp" aria-label="Pagina precedente">‹</button><input id="fbi" type="number" inputmode="numeric" min="1" aria-label="Vai alla pagina"><span id="fbn"></span><button id="fbf" aria-label="Pagina successiva">›</button></div>`;
+  document.body.appendChild(fb);
+  const PR=1158/1638,OFF=1652/1638;let fk=null,pg=[],T=0,pos=1,mode=1,PW=0,PH=0,busy=false;const imgc=new Map();
+  const fimg=s=>{if(!imgc.has(s))imgc.set(s,window.SEC?SEC(s):Promise.resolve(s));return imgc.get(s)};
+  function mkPage(n,slot,ov){const d=document.createElement("div");d.className="fp"+(ov?" ov":"");d.style.cssText=`width:${PW}px;height:${PH}px;left:${slot*PW}px`;
+    if(n>=1&&n<=T){const o=pg[n],im=document.createElement("img");const H=PW/PR*(o.n+(o.n-1)*(OFF-1)/1);
+      im.style.cssText=`width:${PW}px;top:${-o.j*OFF*PH}px`;im.alt="Pagina "+n;d.appendChild(im);fimg(o.s).then(u=>{im.src=u}).catch(()=>{im.alt="Pagina non disponibile"})}
+    else d.style.background="transparent";return d}
+  const lay=()=>{const st=$("#fbs"),W=st.clientWidth,H=st.clientHeight;mode=(W>=720&&W>H)?2:1;
+    PW=Math.floor(Math.min(mode===2?W/2:W,H*PR)*0.98);PH=Math.round(PW/PR);
+    const k=$("#fbk");k.style.width=(mode*PW)+"px";k.style.height=PH+"px"};
+  /* posizione: in modo singolo è la pagina; in doppio è la pagina di sinistra (pari, 0 = vuota) */
+  const norm=p=>{p=Math.max(1,Math.min(T,p));return mode===2?(p%2?p-1:p):p};
+  function show(){const k=$("#fbk");k.innerHTML="";
+    if(mode===2){k.appendChild(mkPage(pos,0));k.appendChild(mkPage(pos+1,1))}else k.appendChild(mkPage(pos,0));
+    const r=mode===2?`${pos||""}${pos&&pos+1<=T?"–":""}${pos+1<=T?pos+1:""}`:String(pos);
+    $("#fbn").textContent=`${r} / ${T}`;$("#fbi").value=mode===2?(pos||1):pos;
+    [pos-2,pos+2,pos+3].forEach(n=>{if(pg[n])fimg(pg[n].s).catch(()=>{})})}
+  const step=()=>mode===2?2:1;
+  const anim=(el,kf,ms,ease)=>el.animate(kf,{duration:ms,easing:ease,fill:"forwards"}).finished;
+  let ac=null;
+  const fsnd=()=>{try{if(typeof sndOn==="function"?!sndOn():localStorage.getItem("cdg-snd")==="0")return;
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+    const t=ac.currentTime,dur=.34,n=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<n;i++){const e=i/n;d[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.pow(e,.55))*(1-e*.35)}
+    const sr=ac.createBufferSource();sr.buffer=buf;const f=ac.createBiquadFilter();f.type="bandpass";f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(5400,t+dur);f.Q.value=.7;
+    const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    sr.connect(f);f.connect(g);g.connect(ac.destination);sr.start(t)}catch(e){}};
+  async function turn(dir){if(busy)return;const np=norm(pos+dir*step());if(np===pos&&!(mode===2&&pos===0))return;busy=true;fsnd();const k=$("#fbk");
+    try{
+    if(mode===1){
+      if(dir>0){const under=mkPage(np,0);const ov=mkPage(pos,0,1);ov.style.transformOrigin="left center";k.innerHTML="";k.append(under,ov);await anim(ov,[{transform:"scaleX(1)",filter:"brightness(1)"},{transform:"scaleX(0.02)",filter:"brightness(.7)"}],320,"ease-in")}
+      else{const under=mkPage(pos,0);const ov=mkPage(np,0,1);ov.style.transformOrigin="left center";k.innerHTML="";k.append(under,ov);await anim(ov,[{transform:"scaleX(0.02)",filter:"brightness(.7)"},{transform:"scaleX(1)",filter:"brightness(1)"}],320,"ease-out")}
+    }else{
+      const oldL=pos,oldR=pos+1,newL=np,newR=np+1;k.innerHTML="";
+      if(dir>0){k.append(mkPage(oldL,0),mkPage(newR,1));const a=mkPage(oldR,1,1);a.style.transformOrigin="left center";k.append(a);await anim(a,[{transform:"scaleX(1)",filter:"brightness(1)"},{transform:"scaleX(0.02)",filter:"brightness(.75)"}],230,"ease-in");
+        const b=mkPage(newL,0,1);b.style.transformOrigin="right center";k.append(b);await anim(b,[{transform:"scaleX(0.02)",filter:"brightness(.75)"},{transform:"scaleX(1)",filter:"brightness(1)"}],230,"ease-out")}
+      else{k.append(mkPage(newL,0),mkPage(oldR,1));const a=mkPage(oldL,0,1);a.style.transformOrigin="right center";k.append(a);await anim(a,[{transform:"scaleX(1)",filter:"brightness(1)"},{transform:"scaleX(0.02)",filter:"brightness(.75)"}],230,"ease-in");
+        const b=mkPage(newR,1,1);b.style.transformOrigin="left center";k.append(b);await anim(b,[{transform:"scaleX(0.02)",filter:"brightness(.75)"},{transform:"scaleX(1)",filter:"brightness(1)"}],230,"ease-out")}
+    }}catch(e){}
+    pos=np;show();busy=false}
+  function goto(n){n=Math.round(+n);if(!n)return;pos=norm(n);show()}
+  window.openFlip=function(k){const b=BOOKS[k];if(!b)return;fk=k;const list=pagesOf(k);T=list.total;pg=[null];
+    list.forEach(o=>{for(let j=0;j<o.n;j++)pg[o.a+j]={s:o.s,j,n:o.n}});
+    $("#fbt").textContent=b.title;fb.classList.add("on");lay();pos=mode===2?0:1;show()};
+  const fclose=()=>{document.body.classList.remove("fbon");fb.classList.remove("on");$("#fbk").innerHTML="";fk=null};
+  $("#fbx").addEventListener("click",fclose);
+  $("#fbl").addEventListener("click",()=>{if(fk){document.body.classList.add("fbon");downloadBook(fk)}});
+  $("#fbp").addEventListener("click",()=>turn(-1));$("#fbf").addEventListener("click",()=>turn(1));
+  $("#fbi").addEventListener("change",e=>goto(e.target.value));
+  {const st=$("#fbs");let x0=null,y0=0,t0=0;
+   st.addEventListener("touchstart",e=>{if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()}else x0=null},{passive:true});
+   st.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+     if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){turn(dx<0?1:-1);return}
+     if(Math.abs(dx)<12&&Math.abs(dy)<12&&Date.now()-t0<350){const r=st.getBoundingClientRect(),f=(t.clientX-r.left)/r.width;if(f<.3)turn(-1);else if(f>.7)turn(1)}});
+   st.addEventListener("click",e=>{if(e.pointerType==="touch"||"ontouchstart" in window)return;const r=st.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;if(f<.3)turn(-1);else if(f>.7)turn(1)});}
+  document.addEventListener("keydown",e=>{if(!fb.classList.contains("on"))return;if(e.key==="ArrowRight")turn(1);else if(e.key==="ArrowLeft")turn(-1);else if(e.key==="Escape")fclose()});
+  window.addEventListener("resize",()=>{if(!fb.classList.contains("on"))return;const m=mode,p=pos;lay();pos=m===mode?p:norm(Math.max(1,p));show()});
+  window.openBook=openFlip;}
   $("#pvx").addEventListener("click",close);
   $("#pvs").addEventListener("click",e=>{if(!e.target.closest("img"))close()});
   $("#pvm").addEventListener("click",()=>setZoom(zoom/1.4));
