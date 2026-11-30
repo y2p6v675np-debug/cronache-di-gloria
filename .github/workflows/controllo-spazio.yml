@@ -1,0 +1,27 @@
+# Controllo mensile dello spazio: non cancella e non cambia nulla, avvisa soltanto.
+name: Controllo spazio
+on:
+  schedule:
+    - cron: "0 7 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Misura e avvisa
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          KB=$(gh api repos/$REPO --jq .size)
+          MB=$((KB/1024))
+          echo "Repository: ${MB} MB su 1024 MB"
+          if [ "$MB" -ge 500 ]; then
+            if [ -z "$(gh issue list -R $REPO --state open --search 'Spazio GitHub in questo titolo' --json number --jq '.[]')" ]; then
+              gh issue create -R $REPO --title "Spazio GitHub: ${MB} MB su 1024 MB" \
+                --body "Il repository pesa ${MB} MB (limite consigliato 1024 MB). Serve la pulizia della cronologia: chiedi a Claude 'fammi pulizia GitHub'. Prima viene salvato un backup e non si perde nulla."
+            fi
+          fi
