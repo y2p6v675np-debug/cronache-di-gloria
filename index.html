@@ -250,6 +250,19 @@ body.blank .nav{display:none}
 .hud>.nm .sub{flex:none}
 .prof button.ghost{min-height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--sf2);color:var(--mut);font-size:12px;font-weight:600;margin-top:4px}
 @media(max-width:350px){.nav button{font-size:9.5px!important;letter-spacing:-.02em}}
+.scn{position:fixed;inset:0;z-index:72;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.scn.on{display:flex}
+.scth{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--sf)}
+.scte{font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--brass)}
+.sctt{font:700 20px var(--display)}
+.scb{flex:1;overflow-y:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px))}
+.scb .card{margin-bottom:12px}
+.scme{border-radius:14px;padding:16px;text-align:center;font:800 24px var(--display);background:var(--brass);color:#fff;margin-bottom:12px;animation:tpul 1.4s ease-out 1}
+.scot{border-radius:14px;padding:14px;text-align:center;font:700 18px var(--display);background:var(--sf2);border:1px solid var(--line);margin-bottom:12px}
+.sco{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:6px;background:var(--sf2)}
+.sco.cur{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass) inset}
+.scnp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:71;display:none;min-height:44px;padding:0 18px;border-radius:22px;background:var(--sf);color:var(--ink);border:1px solid var(--brass);font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.scnp.on{display:block}.scnp.me{background:var(--brass);color:#fff}
 </style>
 
 <div id="app"><header class="hud" id="hud"></header><nav class="nav"><div id="nav" role="tablist"></div></nav><main id="view"></main>
@@ -257,6 +270,7 @@ body.blank .nav{display:none}
 <div class="scrim" id="scrim" data-act="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="scn" id="scn"></div><button class="scnp" id="scnp" data-act="scnshow"></button>
 <div class="lb" id="lb"><img id="lbi" alt=""><span id="lbc"></span></div>
 <div class="splash lg" id="splash"><div class="lgbox"><img class="lglogo" src="img/logo-bn.png" alt="Cronache di Gloria"><div class="lgttl">Scheda giocatore</div><div class="bar"><i></i></div><button id="skip">Entra</button></div></div>
 
@@ -1296,7 +1310,7 @@ function xuseSheet(i){const e=S.inv[i];if(!e)return;const it=itm(e);if(ITX[it.id
 function xgo(i,m){const e=S.inv[i];if(!e)return;const it=itm(e),info=xInfo(it);if(!info)return;
   if(m&&!btOn()){toast("Lo scontro non è ancora iniziato: lo uso fuori dal combattimento.");m=0}
   if(!m||!(info.k==="e"||info.k==="p")){xfire(i,null);return}
-  closeSheet();S.tab="batt";save();render(1);$("#view").scrollTop=0;
+  closeSheet();
   const me=S.cloud&&S.cloud.id,lst=info.k==="e"?(S.bt.en||[]).map(x=>({k:"e",id:x.id,n:x.n})):(S.bt.pl||[]).map(x=>({k:"p",id:x.cid,n:x.cid===me?"Me stesso":x.n}));
   showSheet(`<h2 style="text-align:center">${esc(it.name)}</h2><p class="sm mut" style="text-align:center">Su chi lo usi?</p>
    ${lst.map(x=>`<button class="btn" style="width:100%;margin-top:8px" data-act="xfire" data-i="${i}" data-tk="${x.k}" data-ti="${esc(x.id)}" data-tn="${esc(x.n)}">${esc(x.n)}</button>`).join("")||`<p class="sm mut" style="text-align:center">Non ci sono bersagli nell'elenco: scegli con il Master.</p><button class="btn" style="width:100%;margin-top:8px" data-act="xfire" data-i="${i}">Usalo lo stesso</button>`}
@@ -1528,10 +1542,13 @@ const ICON={
  mappa:'<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
  reg:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg>'};
 const isCaster=()=>["Mago","Chierico"].includes(S.cls);
-const tabsList=()=>[["eroe","Eroe"],["batt","Battaglia"],...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["mappa","Mappa"],["reg","Regole"]];
+const tabsList=()=>[["eroe","Eroe"],...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["altro","Altro"]];
+const navKey=()=>S.tab==="mappa"||S.tab==="reg"?"altro":S.tab;
+ICON.altro='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
+const altSeg=k=>`<div class="seg" style="margin-bottom:12px"><button data-act="tab" data-t="mappa" aria-pressed="${k==="mappa"}">Mappa</button><button data-act="tab" data-t="reg" aria-pressed="${k==="reg"}">Regole</button></div>`;
 
 /* ---------- EROE ---------- */
-function tabEroe(){
+function tabEroe0(){
   const stats=STATS.map(([k,n])=>{const s=C.st[k];return `<button class="stat" data-act="rstat" data-k="${k}"><span class="l">${n}</span><span class="v num">${shownStat(k)}</span><span class="t">mod ${sgn(s.mod)}</span><span class="go">tira d20</span></button>`}).join("");
   const sk=[...SKILLS.map((s,i)=>[s,i]),[["Furtività",["des"],"Muoversi senza farsi notare."],99]].map(([s,i])=>{const r=i===99?furt():skillMod(s);return `<div class="row"><div class="main"><div class="name">${s[0]}</div><div class="xs mut">${esc(s[2])} · ${r.best?SN[r.best]:"solo d20, senza modificatore"}</div></div><div class="acts"><button class="btn sm" data-act="rskill" data-i="${i}">${sgn(r.m)} · Tira</button></div></div>`}).join("");
   const cond=CONDS.map(([n,d])=>`<div class="tog"><div class="main"><div class="name">${n}</div><div class="xs mut">${esc(d)}</div></div>${sw("cond",`data-n="${esc(n)}"`,!!S.cond[n],n)}</div>`).join("");
@@ -1550,6 +1567,7 @@ function tabEroe(){
    <div class="note"><b>${esc(C.race.n)}.</b> ${esc(C.race.s)}</div></section>
   <section class="card"><h2>Prove</h2>${sk}</section>`;
 }
+function tabEroe(){const a=tabEroe0(),m='<section class="card"><h2>Prove</h2>',i=a.indexOf(m);return i<0?a+tabBatt():a.slice(0,i)+tabBatt()+a.slice(i)}
 /* ---------- BATTAGLIA ---------- */
 function tabBatt(){
   const ws=weapons();
@@ -1790,10 +1808,10 @@ function cnToggle(k){
   save();render(1);if(document.querySelector("#sheet.on"))cnSheet()}
 
 /* ---------- render e eventi ---------- */
-const TABS={eroe:tabEroe,batt:tabBatt,mag:tabMag,zaino:tabZaino,cresc:tabCresc,mappa:()=>window.mapView?mapView():"",reg:tabReg};
+const TABS={eroe:tabEroe,batt:tabBatt,mag:tabMag,zaino:tabZaino,cresc:tabCresc,mappa:()=>altSeg("mappa")+(window.mapView?mapView():""),reg:()=>altSeg("reg")+tabReg()};
 function recalc(){C=calc()}
 function renderNav(){
-  $("#nav").innerHTML=tabsList().map(([k,n])=>`<button role="tab" data-act="tab" data-t="${k}" aria-selected="${S.tab===k}">${ICON[k]}<span>${n}</span></button>`).join("");
+  $("#nav").innerHTML=tabsList().map(([k,n])=>`<button role="tab" data-act="tab" data-t="${k}" aria-selected="${navKey()===k}">${ICON[k]}<span>${n}</span></button>`).join("");
 }
 function setupView(){
   const o=(L,sel)=>`<option value="">Scegli…</option>`+L.map(r=>`<option ${r.n===sel?"selected":""}>${r.n}</option>`).join("");
@@ -1808,21 +1826,22 @@ function keepAnchor(v){const a=window.__anc;if(!a||Date.now()-a.at>4000)return;
   const el=[...v.querySelectorAll("[data-act]")].find(t=>["data-act","data-i","data-id","data-k","data-c","data-d"].map(x=>t.getAttribute(x)).join("|")===a.key);
   if(el){v.scrollTop+=el.getBoundingClientRect().top-a.top}
   try{if(document.activeElement&&document.activeElement!==document.body&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)||document.activeElement&&document.activeElement.type==="checkbox")document.activeElement.blur()}catch(e){}}
-function render(keep){
+function render0(keep){
   if(S.blank){const v=$("#view"),st0=keep?v.scrollTop:0;renderHud();$("#nav").innerHTML="";document.body.classList.add("blank");C=calc();v.innerHTML=`<div class="page">${window.wizView?wizView():""}</div>`;v.scrollTop=st0;if(keep&&v.firstChild)v.firstChild.style.animation="none";return}
   document.body.classList.remove("blank");
   recalc();
-  if(!tabsList().some(t=>t[0]===S.tab))S.tab="eroe";
+  if(S.tab==="batt")S.tab="eroe";
+  if(!tabsList().some(t=>t[0]===navKey()))S.tab="eroe";
   const v=$("#view"),st=v.scrollTop;
   renderHud();renderNav();
-  const __ti=tabsList().map(t=>t[0]).indexOf(S.tab),__dx=window.__lastIdx==null||__ti===window.__lastIdx?0:(__ti>window.__lastIdx?26:-26);window.__lastIdx=__ti;
+  const __ti=tabsList().map(t=>t[0]).indexOf(navKey()),__dx=window.__lastIdx==null||__ti===window.__lastIdx?0:(__ti>window.__lastIdx?26:-26);window.__lastIdx=__ti;
   v.innerHTML=`<div class="page" style="--dx:${__dx}px">${TABS[S.tab]()}</div>`;
   if(window.__lastTab===S.tab&&v.firstChild)v.firstChild.style.animation="none";window.__lastTab=S.tab;
   v.scrollTop=st;keepAnchor(v);requestAnimationFrame(()=>keepAnchor(v));try{updUndo()}catch(e){}
 }
 let TH=[];
-function go(t,nopush){if(S.tab===t)return;if(!nopush){TH.push(S.tab);if(TH.length>30)TH.shift()}S.tab=t;save();render();$("#view").scrollTop=0;vib(8);try{updUndo()}catch(e){}}
-function swipeTab(d){const l=tabsList().map(t=>t[0]),i=l.indexOf(S.tab),j=i+d;if(j>=0&&j<l.length){try{window.pgSnd&&pgSnd()}catch(e){}go(l[j])}}
+function go(t,nopush){if(t==="altro")t=S.alt==="reg"?"reg":"mappa";if(S.tab===t)return;if(!nopush){TH.push(S.tab);if(TH.length>30)TH.shift()}S.tab=t;if(t==="mappa"||t==="reg")S.alt=t;save();render();$("#view").scrollTop=0;vib(8);try{updUndo()}catch(e){}}
+function swipeTab(d){const l=tabsList().map(t=>t[0]),i=l.indexOf(navKey()),j=i+d;if(j>=0&&j<l.length){try{window.pgSnd&&pgSnd()}catch(e){}go(l[j])}}
 const num=v=>{const n=parseInt(v,10);return isNaN(n)?0:n};
 function sneakRoll(){
   const r=rollDice("1d6"+(C.ib.dmgM?(C.ib.dmgM>0?"+":"")+C.ib.dmgM:""));
@@ -1844,7 +1863,7 @@ function act(a,el,ev){
   case "xvis":xvis(i);break;
   case "xuse":xuseSheet(i);break;
   case "xgo":xgo(i,+d.m);break;
-  case "xfire":xfire(i,d.tk?{k:d.tk,id:d.ti,n:d.tn}:null);break;
+  case "xfire":{const tg=d.tk?{k:d.tk,id:d.ti,n:d.tn}:null;if(tg&&tg.k==="e"&&btOn()&&S.inv[i]){const it=itm(S.inv[i]);scnGate({mode:"x",range:rngOf(it.desc),name:it.name,tg,run:t=>xfire(i,t)})}else xfire(i,tg);break}
   case "fxoff":if(S.fx)delete S.fx[d.n];save();render(1);break;
   case "handtake":closeSheet();takeHand(num(d.i),true);break;
   case "swapw":{const spare=S.inv.map((e,i)=>({e,i,it:itm(e)})).filter(x=>isW(x.it)&&!x.e.hand&&!(x.it.music&&S.cls!=="Bardo"));
@@ -1871,10 +1890,25 @@ function act(a,el,ev){
   case "rstat":rollStat(d.k);break;
   case "rskill":rollSkill(i);break;
   case "init":doRoll({title:"Iniziativa",init:1,mod:C.ib.init||0,kind:"prova",dc:null,sub:C.ib.init?"oggetti "+sgn(C.ib.init):""});break;
-  case "rhit":rollAttack(i);break;
+  case "rhit":{const w=weapons().find(x=>x.i===i);if(w&&btOn())scnGate(scnW(w));else rollAttack(i);break}
+  case "scnhide":window.__scnHide=1;scnRender();break;
+  case "scnshow":window.__scnHide=0;scnRender();break;
+  case "scninit":scnIni();break;
+  case "scnatk":scnAtk();break;
+  case "scnw":{const w=weapons().find(x=>x.i===i);closeSheet();if(w)scnGate(scnW(w));break}
+  case "scntg":{const t=((S.bt&&S.bt.en)||[]).find(x=>String(x.id)===String(d.id));if(GATE&&t){GATE.tg={k:"e",id:t.id,n:t.n};scnDist()}break}
+  case "scnd":{const m=d.m==="x"?num(($("#scnm")||{}).value):num(d.m);if(m<1){toast("Scrivi quanti metri.");break}scnCheck(m);break}
+  case "scngo":scnGo(num(d.n));break;
+  case "scnnear":scnNear(num(d.n));break;
+  case "scnobj":scnObj();break;
+  case "scnu":closeSheet();xgo(i,1);break;
+  case "scnmag":window.__scnHide=1;go("mag");scnRender();break;
+  case "scnpass":scnPass();break;
+  case "scnmov":scnMov();break;
+  case "scnmv":scnMv(d.m==="x"?num(($("#scnm")||{}).value):num(d.m));break;
   case "irad":S.ira=Math.max(0,S.ira+num(d.d));save();render(1);break;
   case "sneak":sneakRoll();break;
-  case "cast":rollSpell(d.n);break;
+  case "cast":{const sp=SPELLS[S.cls].concat(XSP[S.cls]).find(s=>s.n===d.n);if(sp&&btOn()&&/bersaglio|nemic/i.test(sp.e)&&!/alleat/i.test(sp.e))scnGate({mode:"x",range:rngOf(sp.e),name:sp.n,tg:null,run:()=>rollSpell(sp.n)});else rollSpell(d.n);break}
   case "spell":{const L=d.l,ch=(S.spells[S.cls]=S.spells[S.cls]||{});let a2=[].concat(ch[L]||[]);
     if(a2.includes(d.n))a2=a2.filter(x=>x!==d.n);else if(a2.length)a2.push(d.n);else a2=[d.n];
     ch[L]=a2;save();render(1);break}
@@ -1975,6 +2009,83 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){closeSheet();$("#
   v.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;ok=!e.target.closest("input,textarea,select,.tw,.seg")},{passive:true});
   v.addEventListener("touchend",e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>80&&Math.abs(dy)<45)swipeTab(dx<0?1:-1)},{passive:true});})();
 
+
+/* ---------- SCONTRO: schermata, distanza, movimento, iniziativa ---------- */
+const rngOf=t=>{t=String(t||"");const m=t.match(/gittata[^0-9.]{0,30}(\d+)\s*m\b/i)||t.match(/entro\s+(\d+)\s*m(?:etri)?\b/i);return m?+m[1]:null};
+const iniAsk=()=>!!(S.ini&&S.ini.t&&Date.now()-S.ini.t<216e5&&!btOn());
+const scnOn=()=>btOn()||iniAsk();
+const myId=()=>S.cloud&&S.cloud.id;
+const isMine=()=>btOn()&&S.bt.cur===myId();
+const mvKey=()=>btOn()?(S.bt.round||1)+"|"+S.bt.cur:"";
+const mvUsed=()=>S.mv&&S.mv.key===mvKey()?S.mv.used:0;
+const mvBlock=()=>S.cond&&S.cond.Afferrato?"Afferrato: non ti muovi finché non ti liberi.":S.cond&&S.cond.Atterrato?"Atterrato: il Movimento serve per rialzarti.":"";
+const mvLeft=()=>(!isMine()||mvBlock())?0:Math.max(0,C.vel-mvUsed());
+const mvSpend=n=>{S.mv={key:mvKey(),used:mvUsed()+n}};
+const cbPut=o=>{S.cb=Object.assign({id:Date.now()},o);save()};
+let GATE=null;
+const scnW=w=>({mode:w.kind==="d"?"d":"m",range:w.kind==="d"?(w.range||rngOf(w.desc)):0,name:w.name,tg:null,run:()=>rollAttack(w.i)});
+function scnGate(g){GATE=g;const en=(S.bt&&S.bt.en)||[];
+  if(g.tg||!en.length){scnDist();return}
+  showSheet(`<h2 style="text-align:center">${esc(g.name)}</h2><p class="sm mut" style="text-align:center">Chi vuoi colpire?</p>
+   ${en.map(x=>`<button class="btn" style="width:100%;margin-top:8px" data-act="scntg" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join("")}
+   <button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function scnDist(){const g=GATE;if(!g)return;
+  showSheet(`<h2 style="text-align:center">${esc(g.name)}</h2>${g.tg?`<p class="sm mut" style="text-align:center">Bersaglio: <b>${esc(g.tg.n)}</b></p>`:""}
+   <p style="text-align:center;font-weight:600;margin-top:10px">A quanti metri è?</p>
+   <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:8px">${[1,2,3,5,8,10,15,20].map(n=>`<button class="btn sec" data-act="scnd" data-m="${n}">${n} m</button>`).join("")}</div>
+   <label class="f" style="margin-top:10px">Un'altra distanza (metri)<input id="scnm" type="number" inputmode="numeric" min="1" placeholder="Per esempio 12"></label>
+   <button class="btn" style="width:100%;margin-top:8px" data-act="scnd" data-m="x">Conferma la distanza</button>
+   <button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function scnCheck(m){const g=GATE;if(!g)return;g.d=m;const left=mvLeft(),reach=g.mode==="m"?1:(g.range>0?g.range:null);
+  const head=`<h2 style="text-align:center">${esc(g.name)}</h2><p class="sm mut" style="text-align:center">${g.tg?esc(g.tg.n)+" · ":""}${m} m</p>`,close=`<button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`;
+  if(reach==null){showSheet(head+`<div class="note">La gittata non è scritta nell'oggetto: la decide il Master. Distanza dichiarata: <b>${m} m</b>.</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="0">Procedi</button>`+close);return}
+  const need=Math.max(0,m-reach),why=g.mode==="m"?"arrivare a contatto":"entrare nella gittata di "+reach+" m";
+  if(need===0)showSheet(head+`<div class="note"><b>A portata.</b> ${g.mode==="m"?"Sei a contatto.":"Gittata "+reach+" m, bersaglio a "+m+" m."}</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="0">Vai</button>`+close);
+  else if(need<=left)showSheet(head+`<div class="note">Per ${why} ti muovi di <b>${need} m</b> (ne hai ${left}). Poi attacchi.</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="${need}">Muoviti di ${need} m e vai</button>`+close);
+  else showSheet(head+`<div class="note bad"><b>Troppo lontano.</b> Per ${why} ti servono ${need} m di movimento e ne hai ${left}.${!isMine()?" Fuori dal tuo turno non ti muovi.":""}${mvBlock()?" "+esc(mvBlock()):""}</div>${left>0?`<button class="btn" style="width:100%;margin-top:10px" data-act="scnnear" data-n="${left}">Avvicinati di ${left} m (senza attaccare)</button>`:""}`+close)}
+function scnGo(need){const g=GATE;if(!g)return;closeSheet();if(need)mvSpend(need);
+  cbPut({k:"atk",w:g.name,tn:g.tg?g.tg.n:"",d:g.d,mv:need});render(1);g.run(g.tg);GATE=null}
+function scnNear(n){const g=GATE;closeSheet();mvSpend(n);cbPut({k:"mov",m:n,tn:g&&g.tg?g.tg.n:""});render(1);toast("Ti avvicini di "+n+" m.");GATE=null}
+function scnAtk(){const ws=weapons();if(!ws.length){toast("Non hai armi in mano.");return}
+  if(ws.length===1){scnGate(scnW(ws[0]));return}
+  showSheet(`<h2 style="text-align:center">Con quale arma?</h2>${ws.map(w=>`<button class="btn" style="width:100%;margin-top:8px" data-act="scnw" data-i="${w.i}">${esc(w.name)}<span class="xs"> · ${w.kind==="d"?"a distanza":"corpo a corpo"} · ${esc(w.dmg)}</span></button>`).join("")}<button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function scnObj(){const L=S.inv.map((e,i)=>({e,i,it:itm(e),x:xInfo(itm(e))})).filter(o=>o.x&&!(o.x.ch&&(o.e.ch==null?o.x.ch:o.e.ch)<=0));
+  showSheet(`<h2 style="text-align:center">Quale oggetto usi?</h2>${L.map(o=>`<button class="btn" style="width:100%;margin-top:8px" data-act="scnu" data-i="${o.i}">${esc(o.e.name||o.it.name)}${(o.e.qty||1)>1?` ×${o.e.qty}`:""}</button>`).join("")||`<p class="sm mut" style="text-align:center">Non hai oggetti da usare adesso.</p>`}<button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function scnMov(){const left=mvLeft();if(left<=0){toast(mvBlock()||"Non hai più Movimento.");return}
+  showSheet(`<h2 style="text-align:center">Di quanti metri ti muovi?</h2><p class="sm mut" style="text-align:center">Te ne restano ${left}.</p>
+   <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:8px">${[1,2,3,4,5,6,8,10].filter(n=>n<=left).map(n=>`<button class="btn sec" data-act="scnmv" data-m="${n}">${n} m</button>`).join("")}</div>
+   <label class="f" style="margin-top:10px">Un altro numero<input id="scnm" type="number" inputmode="numeric" min="1" max="${left}"></label>
+   <button class="btn" style="width:100%;margin-top:8px" data-act="scnmv" data-m="x">Conferma</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function scnMv(n){const left=mvLeft();if(n<1){toast("Scrivi quanti metri.");return}if(n>left){toast("Hai solo "+left+" m di Movimento.");return}
+  closeSheet();mvSpend(n);cbPut({k:"mov",m:n,tn:""});render(1);toast("Ti muovi di "+n+" m.")}
+function scnPass(){cbPut({k:"pass"});toast("Hai passato il turno: il Master lo vede.");vib(12);render(1)}
+function scnIni(){if(!iniAsk())return;if(S.cb&&S.cb.k==="ini"&&S.cb.t===S.ini.t)return;const mod=C.ib.init||0;
+  doRoll({title:"Iniziativa",init:1,mod,kind:"prova",dc:null,sub:mod?"oggetti "+sgn(mod):""});
+  cbPut({k:"ini",v:LR.r+mod,t:S.ini.t});render(1)}
+function scnHtml(){
+  const b=btOn()?S.bt:null,mine=isMine();
+  const top=`<div class="scth"><div><div class="scte">${b?"Scontro · round "+(b.round||1):"Prima dello scontro"}</div><div class="sctt">${esc(S.name||"")}</div></div><button class="btn sec sm" data-act="scnhide">Torna alla scheda</button></div>`;
+  const chips=[...cnList().map(k=>`<span class="cnc"><b>${k}</b></span>`),...fxList().map(n=>`<span class="cnc" style="background:var(--brass)"><b>${esc(n)}</b>${S.fx[n].t>0?` <em>${S.fx[n].t} t</em>`:""}</span>`)].join("");
+  const stat=`<section class="card"><div class="grid g3"><div class="stat"><span class="l">Punti Vita</span><span class="v num">${pvNow()}/${C.pvMax}</span></div><div class="stat"><span class="l">DC</span><span class="v num">${C.prot}</span></div><div class="stat"><span class="l">Velocità</span><span class="v num">${C.vel}</span></div></div>${chips?`<div class="cnbar" style="margin-top:10px">${chips}</div>`:""}</section>`;
+  if(!b){const done=S.cb&&S.cb.k==="ini"&&S.cb.t===S.ini.t;
+    return top+`<div class="scb">${stat}<section class="card"><h2>Tira l'iniziativa</h2><p class="sm">Il Master sta per iniziare lo scontro. Tira il d20: il risultato arriva da solo al Master.</p>${done?`<div class="note" style="text-align:center"><b style="font-size:34px">${S.cb.v}</b><div class="sm">La tua iniziativa. Aspetta che il Master inizi lo scontro.</div></div>`:`<button class="btn" style="width:100%;min-height:54px;font-size:17px" data-act="scninit">Tira l'iniziativa · d20${C.ib.init?sgn(C.ib.init):""}</button>`}</section></div>`}
+  const ord=b.ord&&b.ord.length?b.ord:[...(b.pl||[]).map(x=>({key:x.cid,k:"p",n:x.n})),...(b.en||[]).map(x=>({key:"e"+x.id,k:"e",n:x.n}))];
+  const list=ord.map(x=>{const cur=x.key===b.cur,me=x.key===myId();return `<div class="sco ${cur?"cur":""}"><span>${cur?"▶ ":""}<b>${esc(x.n)}${me?" (tu)":""}</b></span><span class="xs mut">${x.k==="e"?"nemico":"eroe"}</span></div>`}).join("");
+  const left=mvLeft(),blk=mvBlock();
+  const act=mine?`<div class="scme">Tocca a te</div>
+   <section class="card"><h2>Movimento</h2><div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font:800 34px var(--display)">${left} m</span><span class="xs mut">rimasti su ${C.vel} m · 1 m = 1 casella</span></div>${blk?`<div class="note bad" style="margin-top:8px">${esc(blk)}</div>`:""}<button class="btn sec" style="width:100%;margin-top:10px" data-act="scnmov">Mi muovo…</button></section>
+   <section class="card"><h2>Azione</h2><div class="grid g2"><button class="btn" data-act="scnatk">Attacca</button><button class="btn" data-act="scnobj">Usa oggetto</button>${isCaster()?`<button class="btn" data-act="scnmag">Incantesimo</button>`:""}<button class="btn sec" data-act="scnpass">Passa il turno</button></div></section>`
+   :`<div class="scot">Tocca a ${esc(b.who||"")}</div><section class="card"><h2>Fuori dal tuo turno</h2><p class="xs mut">Puoi fare un'azione di opportunità tra un tuo turno e l'altro.</p><button class="btn sec" style="width:100%" data-act="scnatk">Azione di opportunità: attacca</button></section>`;
+  return top+`<div class="scb">${act}${stat}<section class="card"><h2>Ordine di turno</h2>${list||`<p class="sm mut">Nessuno in elenco.</p>`}</section></div>`}
+function scnRender(){const el=$("#scn"),pl=$("#scnp");if(!el||!pl)return;
+  const on=!S.blank&&scnOn();if(on&&!window.__scnWas)window.__scnHide=0;window.__scnWas=on;
+  const show=on&&!window.__scnHide;
+  if(show){const o=el.querySelector(".scb"),st=o?o.scrollTop:0;el.innerHTML=scnHtml();const n=el.querySelector(".scb");if(n)n.scrollTop=st}
+  el.classList.toggle("on",show);pl.classList.toggle("on",on&&!show);document.body.classList.toggle("scnon",show);
+  if(on&&!show){const m=isMine();pl.classList.toggle("me",m);pl.textContent=btOn()?(m?"È il tuo turno · apri lo scontro":"Scontro in corso · apri"):"Tira l'iniziativa"}}
+function render(keep){render0(keep);try{scnRender()}catch(e){}}
+setInterval(()=>{try{scnRender()}catch(e){}},4000);
+
 /* ---------- salvataggio online (solo sul sito) ---------- */
 const CLOUD=window.FBX?FBX.session("cdg-fb-p"):null;
 let cloudT=null,CST={busy:false,err:"",at:0};
@@ -1989,7 +2100,7 @@ function cloudApplyM(me,p){const ts=+String(p.updated).slice(1);if(!(ts>(+me.clo
   const __oc=Object.assign({},me.cond||{}),__ob=me.bt&&me.bt.cur,__pb=me.bt;
   const __note=()=>{try{{const on=!!(me.bt&&me.bt.on);if(window.__bon&&!on&&me===S){xReset(1);save()}window.__bon=on}if(me!==S)return;Object.keys(me.cond||{}).forEach(k=>{if(me.cond[k]&&!__oc[k]&&me.cond[k].by==="Master")toast("Condizione: "+k+", messo dal Master.")});
     if(me.bt&&me.bt.on&&me.bt.cur===(me.cloud&&me.cloud.id)&&__ob!==me.bt.cur){toast("È il tuo turno.");vib([40,60,40])}}catch(e){}};
-  if(d.q){if(d.cond!==undefined)me.cond=d.cond||{};if(d.bt!==undefined)me.bt=d.bt;if(d.pvNow!==undefined)me.pvNow=d.pvNow;if(d.fx!==undefined)me.fx=d.fx||{};if(d.rch&&d.rch.t>(me.rchT||0)){me.rchT=d.rch.t;(me.inv||[]).forEach(e=>{if(e.id===d.rch.id){const x=xInfo(itm(e));if(x&&x.ch)e.ch=x.ch}})}if(d.dt&&d.dt.t>(me.dtT||0)){me.dtT=d.dt.t;me.date={d:d.dt.d,m:d.dt.m}}me.cloud.mAt=ts;
+  if(d.q){if(d.cond!==undefined)me.cond=d.cond||{};if(d.bt!==undefined)me.bt=d.bt;if(d.ini!==undefined)me.ini=d.ini;if(d.pvNow!==undefined)me.pvNow=d.pvNow;if(d.fx!==undefined)me.fx=d.fx||{};if(d.rch&&d.rch.t>(me.rchT||0)){me.rchT=d.rch.t;(me.inv||[]).forEach(e=>{if(e.id===d.rch.id){const x=xInfo(itm(e));if(x&&x.ch)e.ch=x.ch}})}if(d.dt&&d.dt.t>(me.dtT||0)){me.dtT=d.dt.t;me.date={d:d.dt.d,m:d.dt.m}}me.cloud.mAt=ts;
     if(me===S){fxTurn(__pb);save();C=calc();render(1);__note()}
     else{try{localStorage.setItem("cdg-char-"+ROSTER.ids.find(x=>{const c=readChar(x);return c&&c.cloud&&c.cloud.id===me.cloud.id}),JSON.stringify(me))}catch(e){}}
     return true}
@@ -2778,7 +2889,7 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
 /* ---------- invio al Master ---------- */
 function masterData(){
   C=calc();const it=x=>ITEMS[x.id]||{};
-  const d={v:1,t:Date.now(),cn:S.cond||{},iv:S.immVen?1:0,ev:S.ev||null,ca:(S.inv||[]).map(e=>{const x=xInfo(itm(e));return x&&x.ch?{id:e.id,n:itm(e).name,c:e.ch==null?x.ch:e.ch,m:x.ch}:null}).filter(o=>o&&o.c<o.m),fx:Object.fromEntries(fxList().map(n=>[n,{t:S.fx[n].t,s:FXN[n].s}])),n:S.name||"Senza nome",r:S.race,c:S.cls,sx:S.sex||"m",l:C.lvl,from:S.start||"",
+  const d={v:1,t:Date.now(),cn:S.cond||{},iv:S.immVen?1:0,ev:S.ev||null,cb:S.cb||null,ca:(S.inv||[]).map(e=>{const x=xInfo(itm(e));return x&&x.ch?{id:e.id,n:itm(e).name,c:e.ch==null?x.ch:e.ch,m:x.ch}:null}).filter(o=>o&&o.c<o.m),fx:Object.fromEntries(fxList().map(n=>[n,{t:S.fx[n].t,s:FXN[n].s}])),n:S.name||"Senza nome",r:S.race,c:S.cls,sx:S.sex||"m",l:C.lvl,from:S.start||"",
     pv:[pvNow(),C.pvMax],dc:C.prot,vel:C.vel,g:S.gold|0,
     st:STATS.map(([k,nm])=>[nm,shownStat(k),C.st[k].mod]),
     w:weapons().map(x=>[x.name,x.dmg,hitBonus(x),dmgBonus(x),x.kind==="d"?(x.range||0):-1]),
