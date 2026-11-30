@@ -1257,10 +1257,10 @@ Object.assign(FXN,{
  "Immunità ai Suoni Magici":{n:"Immunità ai Suoni Magici",t:3,s:"immune ai suoni magici"}
 });
 const ITX={
- n_fiala_dacido:{k:"e",dmg:"2",tipo:"acido"},
- n_fiala_di_acqua_santa:{k:"e",dmg:"1d4",note:"Colpisce solo i non morti."},
- n_fiala_del_gelo:{k:"e",dmg:"3",tipo:"ghiaccio",cond:"Rallentato"},
- n_fiala_del_sonno:{k:"e",cond:"Addormentato",note:"Un nemico semplice si addormenta (prova DC 8, la controlla il Master)."},
+ n_fiala_dacido:{th:1,k:"e",dmg:"2",tipo:"acido"},
+ n_fiala_di_acqua_santa:{th:1,k:"e",dmg:"1d4",note:"Colpisce solo i non morti."},
+ n_fiala_del_gelo:{th:1,k:"e",dmg:"3",tipo:"ghiaccio",cond:"Rallentato"},
+ n_fiala_del_sonno:{th:1,k:"e",cond:"Addormentato",note:"Un nemico semplice si addormenta (prova DC 8, la controlla il Master)."},
  n_bacchetta_del_sonno:{k:"e",cond:"Addormentato",ch:3,note:"Un nemico semplice si addormenta (prova DC 8, la controlla il Master)."},
  n_bacchetta_delle_scintille:{k:"e",dmg:"5",ch:3,area:1,note:"Colpisce anche i nemici adiacenti al bersaglio."},
  n_bastone_del_tuono:{k:"e",dmg:"12",tipo:"tuono",ch:5},
@@ -1275,8 +1275,8 @@ const ITX={
  m_gallina:{k:"n",ch:1,per:"g",nm:1,gal:1},
  n_kit_del_guaritore:{k:"p",heal:"5",ch:3,nm:1,note:"Da usare fuori dal combattimento."},
  n_tappi_per_le_orecchie_magici:{k:"s",fxn:"Immunità ai Suoni Magici",ch:3},
- n_fiala_di_fuoco_alchemico:{k:"e",dmg:"4",tipo:"fuoco"},
- n_fiala_di_scintille:{k:"e",dmg:"3",tipo:"elettrico",area:1,note:"Colpisce anche i nemici adiacenti al bersaglio."},
+ n_fiala_di_fuoco_alchemico:{th:1,k:"e",dmg:"4",tipo:"fuoco"},
+ n_fiala_di_scintille:{th:1,k:"e",dmg:"3",tipo:"elettrico",area:1,note:"Colpisce anche i nemici adiacenti al bersaglio."},
  n_bomba_fumogena:{k:"n",note:"Oscura un'area di 3 m per 2 turni: chi è dentro non può essere colpito a distanza."},
  m_pergamena_dissolvi:{k:"n",note:"Tocchi un oggetto magico e ne cancelli per sempre l'incantesimo."}
 };
@@ -1561,7 +1561,7 @@ function tabEroe0(){
    <p class="xs mut" style="margin-top:10px">Tocca una caratteristica per tirare d20 + modificatore. Per riuscire il totale deve superare la DC.</p></section>
   <section class="card"><h2>In breve</h2><div class="grid g2">
    <div class="stat"><span class="l">DC per colpire</span><span class="v num">${C.prot}</span><span class="t">8 base${C.armor?` + ${C.armor.prot} armatura`:""}${C.shield?` + ${C.shield.prot} scudo`:""}${C.abito?` + ${C.abito.prot} abito`:""}${C.ib.prot?` + ${C.ib.prot} oggetti`:""}${C.defAb?" + 2 difesa":""}${C.iraOn?" + 1 ira":""}</span></div>
-   <div class="stat"><span class="l">Velocità</span><span class="v num">${C.vel}</span><span class="t">${C.vel} caselle · corsa ${C.vel*2}</span></div>
+   <div class="stat"><span class="l">Velocità</span><span class="v num">${C.vel}</span><span class="t">${C.vel} caselle · corsa ${C.vel*2} · lancio ${throwR()} m</span></div>
    <button class="stat" data-act="init"><span class="l">Iniziativa</span><span class="v num">d20${C.ib.init?sgn(C.ib.init):""}</span><span class="go">tira</span></button>
    <div class="stat"><span class="l">Punti Vita</span><span class="v num">${C.pvMax}</span><span class="t">${esc(C.race.n)} ${C.race.pv} + Costituzione</span></div></div>
    <div class="note"><b>${esc(C.race.n)}.</b> ${esc(C.race.s)}</div></section>
@@ -1863,7 +1863,7 @@ function act(a,el,ev){
   case "xvis":xvis(i);break;
   case "xuse":xuseSheet(i);break;
   case "xgo":xgo(i,+d.m);break;
-  case "xfire":{const tg=d.tk?{k:d.tk,id:d.ti,n:d.tn}:null;if(tg&&tg.k==="e"&&btOn()&&S.inv[i]){const it=itm(S.inv[i]);scnGate({mode:"x",range:rngOf(it.desc),name:it.name,tg,run:t=>xfire(i,t)})}else xfire(i,tg);break}
+  case "xfire":{const tg=d.tk?{k:d.tk,id:d.ti,n:d.tn}:null;if(tg&&tg.k==="e"&&btOn()&&S.inv[i]){const it=itm(S.inv[i]);const th=ITX[it.id]&&ITX[it.id].th;scnGate({mode:"x",range:th?throwR():rngOf(it.desc),thr:th?1:0,name:it.name,tg,run:t=>xfire(i,t)})}else xfire(i,tg);break}
   case "fxoff":if(S.fx)delete S.fx[d.n];save();render(1);break;
   case "handtake":closeSheet();takeHand(num(d.i),true);break;
   case "swapw":{const spare=S.inv.map((e,i)=>({e,i,it:itm(e)})).filter(x=>isW(x.it)&&!x.e.hand&&!(x.it.music&&S.cls!=="Bardo"));
@@ -2011,6 +2011,7 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){closeSheet();$("#
 
 
 /* ---------- SCONTRO: schermata, distanza, movimento, iniziativa ---------- */
+const throwR=()=>Math.max(1,Math.round(+shownStat("for")||0));
 const rngOf=t=>{t=String(t||"");const m=t.match(/gittata[^0-9.]{0,30}(\d+)\s*m\b/i)||t.match(/entro\s+(\d+)\s*m(?:etri)?\b/i);return m?+m[1]:null};
 const iniAsk=()=>!!(S.ini&&S.ini.t&&Date.now()-S.ini.t<216e5&&!btOn());
 const scnOn=()=>btOn()||iniAsk();
@@ -2038,11 +2039,12 @@ function scnDist(){const g=GATE;if(!g)return;
    <button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
 function scnCheck(m){const g=GATE;if(!g)return;g.d=m;const left=mvLeft(),reach=g.mode==="m"?1:(g.range>0?g.range:null);
   const head=`<h2 style="text-align:center">${esc(g.name)}</h2><p class="sm mut" style="text-align:center">${g.tg?esc(g.tg.n)+" · ":""}${m} m</p>`,close=`<button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`;
-  if(reach==null){showSheet(head+`<div class="note">La gittata non è scritta nell'oggetto: la decide il Master. Distanza dichiarata: <b>${m} m</b>.</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="0">Procedi</button>`+close);return}
+  if(reach==null){showSheet(head+`<div class="note"><b>Linea di vista.</b> Basta che tu veda il bersaglio (a ${m} m). Il Master decide se qualcosa lo copre.</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="0">Procedi</button>`+close);return}
   const need=Math.max(0,m-reach),why=g.mode==="m"?"arrivare a contatto":"entrare nella gittata di "+reach+" m";
-  if(need===0)showSheet(head+`<div class="note"><b>A portata.</b> ${g.mode==="m"?"Sei a contatto.":"Gittata "+reach+" m, bersaglio a "+m+" m."}</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="0">Vai</button>`+close);
-  else if(need<=left)showSheet(head+`<div class="note">Per ${why} ti muovi di <b>${need} m</b> (ne hai ${left}). Poi attacchi.</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="${need}">Muoviti di ${need} m e vai</button>`+close);
-  else showSheet(head+`<div class="note bad"><b>Troppo lontano.</b> Per ${why} ti servono ${need} m di movimento e ne hai ${left}.${!isMine()?" Fuori dal tuo turno non ti muovi.":""}${mvBlock()?" "+esc(mvBlock()):""}</div>${left>0?`<button class="btn" style="width:100%;margin-top:10px" data-act="scnnear" data-n="${left}">Avvicinati di ${left} m (senza attaccare)</button>`:""}`+close)}
+  const thn=g.thr?` Lancio: la tua Forza è ${reach}, quindi lanci fino a ${reach} m.`:"";
+  if(need===0)showSheet(head+`<div class="note"><b>A portata.</b> ${g.mode==="m"?"Sei a contatto.":"Gittata "+reach+" m, bersaglio a "+m+" m."}${thn}</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="0">Vai</button>`+close);
+  else if(need<=left)showSheet(head+`<div class="note">Per ${why} ti muovi di <b>${need} m</b> (ne hai ${left}). Poi attacchi.${thn}</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="${need}">Muoviti di ${need} m e vai</button>`+close);
+  else showSheet(head+`<div class="note bad"><b>Troppo lontano.</b> Per ${why} ti servono ${need} m di movimento e ne hai ${left}.${thn}${!isMine()?" Fuori dal tuo turno non ti muovi.":""}${mvBlock()?" "+esc(mvBlock()):""}</div>${left>0?`<button class="btn" style="width:100%;margin-top:10px" data-act="scnnear" data-n="${left}">Avvicinati di ${left} m (senza attaccare)</button>`:""}`+close)}
 function scnGo(need){const g=GATE;if(!g)return;closeSheet();if(need)mvSpend(need);
   cbPut({k:"atk",w:g.name,tn:g.tg?g.tg.n:"",d:g.d,mv:need});render(1);g.run(g.tg);GATE=null}
 function scnNear(n){const g=GATE;closeSheet();mvSpend(n);cbPut({k:"mov",m:n,tn:g&&g.tg?g.tg.n:""});render(1);toast("Ti avvicini di "+n+" m.");GATE=null}
