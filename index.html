@@ -206,7 +206,7 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
 .splash.lg .bar{width:100%;margin:14px 0 20px}
 .splash.lg button{background:transparent}
 @keyframes lgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.hlogo{height:34px;width:auto;flex:none;display:block}
+.hlogo{height:34px;width:auto;flex:none;display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hlogo{filter:invert(1) brightness(1.1)}}:root[data-theme="dark"] .hlogo{filter:invert(1) brightness(1.1)}
 .splash.lg{background-color:#f5eedc!important}
 .splash.lg .lgttl{color:#3b2a14}
 .splash.lg .bar{background:rgba(59,42,20,.16)}
