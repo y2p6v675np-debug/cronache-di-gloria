@@ -1723,7 +1723,7 @@ function tabReg(){
   const dcm=Object.entries(D.dct).map(([l,v])=>`<tr><td>${l}</td><td><b>${v.dc}</b></td></tr>`).join("");
   return `<button class="rules" style="width:100%;border-width:1px" data-book="riassunto-giocatore">Apri il Riassunto del giocatore</button><button class="btn sec" style="width:100%;margin:-4px 0 14px" data-dl="riassunto-giocatore">Scarica il Riassunto del giocatore (1 pagina A4)</button><button class="rules" style="width:100%;border-width:1px" data-book="scheda-a5">Apri la scheda da stampare</button><button class="btn sec" style="width:100%;margin:-4px 0 14px" data-dl="scheda-a5">Scarica la scheda da stampare (A5, fronte e retro)</button>
   <section class="card"><h2>Promemoria</h2>
-   <details open><summary>La DC (Classe di Difficoltà)</summary><div class="body"><p>Il numero che un tiro deve <b>superare</b>. Un totale uguale non basta. <b>20 naturale</b>: sempre un successo. <b>1 naturale</b>: sempre un fallimento. In entrambi i casi il Master decide che cosa succede. Non vale per l'iniziativa. Colpire una creatura ha una DC, la <b>Difficoltà per Colpire</b>: la tua è 8 + armatura + scudo + oggetti.</p></div></details>
+   <details><summary>La DC (Classe di Difficoltà)</summary><div class="body"><p>Il numero che un tiro deve <b>superare</b>. Un totale uguale non basta. <b>20 naturale</b>: sempre un successo. <b>1 naturale</b>: sempre un fallimento. In entrambi i casi il Master decide che cosa succede. Non vale per l'iniziativa. Colpire una creatura ha una DC, la <b>Difficoltà per Colpire</b>: la tua è 8 + armatura + scudo + oggetti.</p></div></details>
    <details><summary>Il tuo turno</summary><div class="body"><p>Ti muovi fino alla Velocità (1 m = 1 casella) e fai <b>1 azione</b>: attaccare, lanciare un incantesimo o usare un'abilità. <b>Corsa:</b> rinunci all'azione e ti muovi il doppio; chi corre non attacca né lancia incantesimi. <b>Iniziativa:</b> un d20 a testa, dal più alto al più basso.</p></div></details>
    <details><summary>Colpire e danni</summary><div class="body"><p>d20 + bonus a colpire di oggetti e abilità (<b>mai la caratteristica</b>) deve superare la DC per colpire del bersaglio: il pareggio non colpisce. <b>20 naturale</b> colpisce sempre e fa <b>danno doppio</b>; <b>1 naturale</b>: fallimento. Con 20 e con 1 il Master decide che cosa succede. Danno = dado dell'arma + bonus di oggetti e abilità.</p><p><b>Azione di opportunità:</b> se un nemico si allontana dal corpo a corpo, hai un solo tiro per colpirlo. Nel turno dell'avversario non si usano oggetti (eccezione: pergamena di Contromagia).</p></div></details>
    <details><summary>Tratti: Natura, Storia e altri</summary><div class="body"><p>Il Master dice il tratto e la DC; il giocatore tira d20 + modificatore della caratteristica (la migliore se sono due). Se il totale <b>supera la DC</b>, riesce.</p><ul><li><b>Natura</b> · Intelligenza: piante, animali, fenomeni naturali.</li><li><b>Storia</b> · Intelligenza: eventi, persone, culture passate.</li><li><b>Sopravvivenza</b> · Costituzione o Destrezza: cibo, orientamento, ambienti ostili.</li><li><b>Intimidazione</b> · Forza o Carisma: spaventare o persuadere con forza.</li><li><b>Investigazione</b> · Intelligenza: cercare dettagli, dedurre.</li><li><b>Artigianato</b> · Destrezza: creare oggetti, armi, trappole.</li><li><b>Furtività</b> · Destrezza: muoversi senza farsi notare.</li><li><b>Percezione</b>: solo d20, nessun modificatore; decide il Master.</li></ul><p>Bonus: Mezzelfo +1 a qualsiasi prova, Gnomo +1 ai tiri di abilità, Ranger +3 a Natura e Sopravvivenza.</p></div></details>
@@ -1822,7 +1822,7 @@ function render(keep){
 }
 let TH=[];
 function go(t,nopush){if(S.tab===t)return;if(!nopush){TH.push(S.tab);if(TH.length>30)TH.shift()}S.tab=t;save();render();$("#view").scrollTop=0;vib(8);try{updUndo()}catch(e){}}
-function swipeTab(d){const l=tabsList().map(t=>t[0]),i=l.indexOf(S.tab),j=i+d;if(j>=0&&j<l.length)go(l[j])}
+function swipeTab(d){const l=tabsList().map(t=>t[0]),i=l.indexOf(S.tab),j=i+d;if(j>=0&&j<l.length){try{window.pgSnd&&pgSnd()}catch(e){}go(l[j])}}
 const num=v=>{const n=parseInt(v,10);return isNaN(n)?0:n};
 function sneakRoll(){
   const r=rollDice("1d6"+(C.ib.dmgM?(C.ib.dmgM>0?"+":"")+C.ib.dmgM:""));
@@ -2179,8 +2179,8 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
   #fb .fbar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
   #fb .fbar h3{flex:1;min-width:0;margin:0;font:700 14px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f3e7cf;text-transform:none;letter-spacing:.02em}
   #fb .fbar button{min-width:40px;min-height:40px;border-radius:10px;background:rgba(255,255,255,.1);color:#f3e7cf;font:700 15px var(--body);padding:0 12px}
-  #fb .fstage{flex:1;min-height:0;position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
-  #fb .fbook{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 10px 40px rgba(0,0,0,.65)}
+  #fb .fstage{flex:1;min-height:0;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+  #fb .fbook{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center center;box-shadow:0 10px 40px rgba(0,0,0,.65)}
   #fb .fp{position:absolute;top:0;overflow:hidden;background:#fff}
   #fb .fp img{position:absolute;left:0;display:block;max-width:none}
   #fb .fp.ov{z-index:3;will-change:transform}
@@ -2219,7 +2219,8 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
     const sr=ac.createBufferSource();sr.buffer=buf;const f=ac.createBiquadFilter();f.type="bandpass";f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(5400,t+dur);f.Q.value=.7;
     const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     sr.connect(f);f.connect(g);g.connect(ac.destination);sr.start(t)}catch(e){}};
-  async function turn(dir){if(busy)return;const np=norm(pos+dir*step());if(np===pos&&!(mode===2&&pos===0))return;busy=true;fsnd();const k=$("#fbk");
+  window.pgSnd=fsnd;
+  async function turn(dir){if(busy)return;const np=norm(pos+dir*step());if(np===pos&&!(mode===2&&pos===0))return;busy=true;resetZ();fsnd();const k=$("#fbk");
     try{
     if(mode===1){
       if(dir>0){const under=mkPage(np,0);const ov=mkPage(pos,0,1);ov.style.transformOrigin="left center";k.innerHTML="";k.append(under,ov);await anim(ov,[{transform:"scaleX(1)",filter:"brightness(1)"},{transform:"scaleX(0.02)",filter:"brightness(.7)"}],320,"ease-in")}
@@ -2232,24 +2233,53 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
         const b=mkPage(newR,1,1);b.style.transformOrigin="left center";k.append(b);await anim(b,[{transform:"scaleX(0.02)",filter:"brightness(.75)"},{transform:"scaleX(1)",filter:"brightness(1)"}],230,"ease-out")}
     }}catch(e){}
     pos=np;show();busy=false}
-  function goto(n){n=Math.round(+n);if(!n)return;pos=norm(n);show()}
+  function goto(n){n=Math.round(+n);if(!n)return;resetZ();pos=norm(n);show()}
   window.openFlip=function(k){const b=BOOKS[k];if(!b)return;fk=k;const list=pagesOf(k);T=list.total;pg=[null];
     list.forEach(o=>{for(let j=0;j<o.n;j++)pg[o.a+j]={s:o.s,j,n:o.n}});
-    $("#fbt").textContent=b.title;fb.classList.add("on");lay();pos=mode===2?0:1;show()};
+    $("#fbt").textContent=b.title;fb.classList.add("on");lay();resetZ();pos=mode===2?0:1;show()};
   const fclose=()=>{document.body.classList.remove("fbon");fb.classList.remove("on");$("#fbk").innerHTML="";fk=null};
   $("#fbx").addEventListener("click",fclose);
   $("#fbl").addEventListener("click",()=>{if(fk){document.body.classList.add("fbon");downloadBook(fk)}});
   $("#fbp").addEventListener("click",()=>turn(-1));$("#fbf").addEventListener("click",()=>turn(1));
   $("#fbi").addEventListener("change",e=>goto(e.target.value));
-  {const st=$("#fbs");let x0=null,y0=0,t0=0;
-   st.addEventListener("touchstart",e=>{if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()}else x0=null},{passive:true});
-   st.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+  let Z=1,TX=0,TY=0;
+  const applyZ=()=>{$("#fbk").style.transform=`translate(-50%,-50%) translate(${TX}px,${TY}px) scale(${Z})`};
+  const resetZ=()=>{Z=1;TX=0;TY=0;applyZ()};
+  const clampZ=()=>{const k=$("#fbk"),st=$("#fbs");const mx=Math.max(0,(k.offsetWidth*Z-st.clientWidth)/2+30),my=Math.max(0,(k.offsetHeight*Z-st.clientHeight)/2+30);TX=Math.max(-mx,Math.min(mx,TX));TY=Math.max(-my,Math.min(my,TY))};
+  const setZ=z=>{Z=Math.max(1,Math.min(4,z));if(Z<1.02){Z=1;TX=0;TY=0}clampZ();applyZ()};
+  {const st=$("#fbs");let x0=null,y0=0,t0=0,pinch=null,pan=null,last=0;
+   const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+   st.addEventListener("touchstart",e=>{
+     if(e.touches.length===2){pinch={d:dist(e.touches),z:Z};x0=null;pan=null;e.preventDefault();return}
+     if(e.touches.length===1){const t=e.touches[0];
+       if(Z>1){pan={x:t.clientX,y:t.clientY,tx:TX,ty:TY};x0=null}else{x0=t.clientX;y0=t.clientY;t0=Date.now()}
+       const n=Date.now();if(n-last<300){setZ(Z>1.3?1:2.5);last=0;x0=null;pan=null}else last=n}},{passive:false});
+   st.addEventListener("touchmove",e=>{
+     if(pinch&&e.touches.length===2){e.preventDefault();setZ(pinch.z*dist(e.touches)/pinch.d);return}
+     if(pan&&e.touches.length===1){e.preventDefault();const t=e.touches[0];TX=pan.tx+(t.clientX-pan.x);TY=pan.ty+(t.clientY-pan.y);clampZ();applyZ()}},{passive:false});
+   st.addEventListener("touchend",e=>{
+     if(pinch){if(e.touches.length<2)pinch=null;return}
+     if(pan){if(e.touches.length===0)pan=null;return}
+     if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Z>1)return;
      if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){turn(dx<0?1:-1);return}
      if(Math.abs(dx)<12&&Math.abs(dy)<12&&Date.now()-t0<350){const r=st.getBoundingClientRect(),f=(t.clientX-r.left)/r.width;if(f<.3)turn(-1);else if(f>.7)turn(1)}});
-   st.addEventListener("click",e=>{if(e.pointerType==="touch"||"ontouchstart" in window)return;const r=st.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;if(f<.3)turn(-1);else if(f>.7)turn(1)});}
+   st.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();setZ(Z*(e.deltaY<0?1.12:.9))}},{passive:false});
+   st.addEventListener("dblclick",()=>setZ(Z>1.3?1:2.5));
+   st.addEventListener("click",e=>{if(e.pointerType==="touch"||"ontouchstart" in window)return;if(Z>1)return;const r=st.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;if(f<.3)turn(-1);else if(f>.7)turn(1)});}
   document.addEventListener("keydown",e=>{if(!fb.classList.contains("on"))return;if(e.key==="ArrowRight")turn(1);else if(e.key==="ArrowLeft")turn(-1);else if(e.key==="Escape")fclose()});
   window.addEventListener("resize",()=>{if(!fb.classList.contains("on"))return;const m=mode,p=pos;lay();pos=m===mode?p:norm(Math.max(1,p));show()});
-  window.openBook=openFlip;}
+  window.openBook=openFlip;
+  window.downloadBook=function(k){
+    if(/\.png$/.test(k)){qrSave();return}
+    const b=BOOKS[k];const u=b?b.pdf:(/^[a-z0-9-]+\.(png|pdf)$/.test(k)?k:null);if(!u)return;
+    toast("Preparo il file…");
+    (window.SEC&&/\.pdf$/.test(u)?SEC(u):Promise.resolve(u)).then(src=>fetch(src)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>{
+      const name=u.split("/").pop(),bu=URL.createObjectURL(bl);
+      showSheet(`<h2 style="text-align:center">Il file è pronto</h2><p class="sm" style="text-align:center">Tocca il pulsante per salvarlo sul dispositivo.</p><button class="btn" style="width:100%;margin-top:10px" id="dlsave">Salva sul dispositivo</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Chiudi</button>`);
+      const bt=document.getElementById("dlsave");if(bt)bt.onclick=async()=>{
+        try{const f=new File([bl],name,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
+        const a=document.createElement("a");a.href=bu;a.download=name;document.body.appendChild(a);a.click();a.remove();toast("File salvato.")}
+    }).catch(()=>toast("Non riesco a scaricare il file."))};}
   $("#pvx").addEventListener("click",close);
   $("#pvs").addEventListener("click",e=>{if(!e.target.closest("img"))close()});
   $("#pvm").addEventListener("click",()=>setZoom(zoom/1.4));
