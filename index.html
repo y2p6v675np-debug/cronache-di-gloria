@@ -1497,11 +1497,11 @@ function rollAttackBt(i,tg,g,need){
   const dmgExpr=w.dmg+(db?(db>0?"+":"-")+Math.abs(db):"");
   doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:null,sub:"contro "+tg.n+(S.cond&&S.cond.Accecato?" · accecato: −3":""),dmg:{expr:dmgExpr,label:"Danni"},bt:{tg,w:w.name,wi:i,d:g&&g.d!=null?g.d:null,mv:need||0}});
 }
-function rollSpell(name){
+function rollSpell(name,tg){
   const list=SPELLS[S.cls].concat(XSP[S.cls]),sp=list.find(s=>s.n===name);if(!sp)return;
   const key=S.cls==="Mago"?"int":"car",mod=C.st[key].mod+C.ib.spell;
   const dd=firstDice(sp.e),sap=fxOnce("Sapere Arcano");if(sap){save();render(1)}
-  doRoll({title:`${sp.n} · livello ${sp.lv}`,mod,kind:"magia",dc:sp.dc,sub:`${SN[key]} ${C.st[key].mod>=0?"":""}${C.ib.spell?`+ oggetti ${C.ib.spell}`:""}${sap?" · Pozione del Sapere Arcano: riesce da solo, salvo 1 naturale":""}`.trim(),dmg:dd?{expr:dd,label:/Ripristin|Cur|PV/.test(sp.e)&&!/danni/.test(sp.e)?"PV":"Danni"}:null});
+  doRoll({title:`${sp.n} · livello ${sp.lv}`,mod,kind:"magia",dc:sp.dc,sub:`${SN[key]} ${C.st[key].mod>=0?"":""}${C.ib.spell?`+ oggetti ${C.ib.spell}`:""}${sap?" · Pozione del Sapere Arcano: riesce da solo, salvo 1 naturale":""}`.trim(),dmg:dd?{expr:dd,label:/Ripristin|Cur|PV/.test(sp.e)&&!/danni/.test(sp.e)?"PV":"Danni"}:null,sp:tg?{tg,n:sp.n}:null});
 }
 function pvSheet(){
   const m=C.pvMax,n=pvNow();
@@ -1895,7 +1895,7 @@ function act(a,el,ev){
   case "dcd":if(LR){LR.dc=(LR.dc==null?(LR.kind==="hit"?10:9):LR.dc)+num(d.d);if(LR.kind==="hit")S.tdc=LR.dc;renderRoll();save()}break;
   case "dcset":if(LR){LR.dc=num(d.v);renderRoll()}break;
   case "reroll":if(LR&&LR.kind!=="hit"&&!LR.lock)doRoll({...LR,dm:null});break;
-  case "dmgroll":if(LR&&LR.dmg&&!LR.dm){LR.dm=rollDice(LR.dmg.expr);vib(14);FXR.dmg()}break;
+  case "dmgroll":if(LR&&LR.dmg&&!LR.dm){LR.dm=rollDice(LR.dmg.expr);vib(14);FXR.dmg();if(LR.sp&&LR.dmg.label==="Danni"&&LR.dm&&btOn()){const t=LR.sp.tg,ok=LR.r!==1&&(LR.r===20||LR.dc==null||LR.r+LR.mod>LR.dc);cbPut({k:"sdmg",w:LR.sp.n,tn:t.n,tk:t.k,ti:t.id,n:LR.dm.total,ok:ok?1:0})}}break;
   case "tomaster":sendToMaster();break;
   case "cloudon":cloudOnSheet();break;
   case "cloudpin":cloudPin();break;
@@ -1925,7 +1925,7 @@ function act(a,el,ev){
   case "scnmv":scnMv(d.m==="x"?num(($("#scnm")||{}).value):num(d.m));break;
   case "irad":S.ira=Math.max(0,S.ira+num(d.d));save();render(1);break;
   case "sneak":sneakRoll();break;
-  case "cast":{const sp=SPELLS[S.cls].concat(XSP[S.cls]).find(s=>s.n===d.n);if(sp&&btOn()&&/bersaglio|nemic/i.test(sp.e)&&!/alleat/i.test(sp.e))scnGate({mode:"x",range:rngOf(sp.e),name:sp.n,tg:null,run:()=>rollSpell(sp.n)});else rollSpell(d.n);break}
+  case "cast":{const sp=SPELLS[S.cls].concat(XSP[S.cls]).find(s=>s.n===d.n);if(sp&&btOn()&&/bersaglio|nemic/i.test(sp.e)&&!/alleat/i.test(sp.e))scnGate({mode:"x",range:rngOf(sp.e),name:sp.n,tg:null,run:tg=>rollSpell(sp.n,tg)});else rollSpell(d.n);break}
   case "spell":{const L=d.l,ch=(S.spells[S.cls]=S.spells[S.cls]||{});let a2=[].concat(ch[L]||[]);
     if(a2.includes(d.n))a2=a2.filter(x=>x!==d.n);else if(a2.length)a2.push(d.n);else a2=[d.n];
     ch[L]=a2;save();render(1);break}
