@@ -598,6 +598,12 @@ function renderRollNew(){
     n.className='fxn pop';n.textContent=SM.r.total;b.innerHTML=esc(SM.r.txt)+(SM.note?' · '+esc(SM.note):'');v.textContent='';
     c.innerHTML=SM.again?`<div class="fxrow"><button class="fxbt pri" data-act="${SM.again}">Tira ancora</button></div>`:'';return}
   const o=LR;if(!o)return;
+  if(o.lock){const tot=o.r+o.mod,nat=o.r===20?'crit':o.r===1?'fumble':'',rs=S.res&&S.res.id===o.cbid?S.res:null;
+    n.className='fxn pop '+nat;n.textContent=tot;
+    b.innerHTML=`d20 <b>${o.r}</b>${o.mod?` ${sg(o.mod)}`:''}${o.sub?` · ${esc(o.sub)}`:''}`;
+    v.className='fxv '+(rs&&!rs.gone?(rs.hit?(rs.crit?'cr':'ok'):'ko'):'');
+    v.textContent=rs?(rs.gone?"Il bersaglio non è più nello scontro":rs.hit?(rs.crit?"20 naturale! Colpito, danno doppio: ":"Colpito! ")+rs.n+" danni a "+rs.tn:"Mancato"):"Tiro inviato al Master… attendi l'esito";
+    c.innerHTML=`<div class="fxrow"><button class="fxbt pri" data-act="close">${rs?"Chiudi":"Chiudi e aspetta"}</button></div>`;return}
   const tot=o.r+o.mod,[vc,vt]=verdict(o),nat=o.r===20?'crit':o.r===1?'fumble':'';
   const dcLabel=o.kind==='hit'?'DC del bersaglio':o.kind==='magia'?'DC incantesimo':'DC della prova';
   if(phase==='dmg'&&o.dm){
@@ -605,13 +611,13 @@ function renderRollNew(){
     n.className='fxn pop';n.textContent=dtot;
     b.innerHTML=`<b>${esc(o.dmg.label)}</b>${o.kind==='hit'&&o.r===20?` (20 naturale: ${o.dm.total} × 2)`:''} · ${esc(o.dm.txt)}`;
     v.className='fxv';v.textContent=`Tiro per colpire: ${tot}`;
-    c.innerHTML=`<div class="fxrow"><button class="fxbt" data-act="dmgroll">Tira ancora i danni</button><button class="fxbt" data-act="reroll">Tira ancora</button></div>`;return}
+    c.innerHTML=`<div class="fxrow"><button class="fxbt pri" data-act="close">Chiudi</button></div>`;return}
   n.className='fxn pop '+nat;n.textContent=tot;
   b.innerHTML=`d20 <b>${o.r}</b>${o.mod?` ${sg(o.mod)}`:''}${o.sub?` · ${esc(o.sub)}`:''}`;
   v.className='fxv '+vc;v.textContent=vt;
   let h='';
   if(o.kind==='magia')h+=`<div class="st2"><span>${dcLabel}</span><button class="sq" data-act="dcd" data-d="-1" aria-label="Meno">−</button><b>${o.dc==null?'—':o.dc}</b><button class="sq" data-act="dcd" data-d="1" aria-label="Più">+</button></div>`;
-  h+=`<div class="fxrow">${o.dmg?`<button class="fxbt pri" data-act="dmgroll">Tira i ${o.kind==='hit'?'danni':esc(o.dmg.label)} · ${esc(o.dmg.expr)}</button>`:''}<button class="fxbt" data-act="reroll">Tira ancora</button></div>`;
+  h+=`<div class="fxrow">${o.dmg?`<button class="fxbt pri" data-act="dmgroll">Tira i ${o.kind==='hit'?'danni':esc(o.dmg.label)} · ${esc(o.dmg.expr)}</button>`:''}${o.kind==='hit'?'':'<button class="fxbt" data-act="reroll">Tira ancora</button>'}</div>`;
   c.innerHTML=h;
 }
 ov.addEventListener('click',e=>{if(e.target.closest('[data-act]'))return;if(ready)closeSheet()});
@@ -1448,7 +1454,10 @@ function renderRollOld(){
    <div class="grid g2" style="margin-top:14px"><button class="btn sec" data-act="reroll">Tira ancora</button><button class="btn ghost" data-act="close">Chiudi</button></div>`;
 }
 function doRoll(o){
-  LR={...o,r:rnd(20)};vib(18);FXR.open();
+  LR={...o,r:rnd(20)};
+  if(o.bt&&o.dmg){LR.dm=rollDice(o.dmg.expr);LR.lock=1;
+    cbPut({k:"hit",w:o.bt.w,tn:o.bt.tg.n,tk:o.bt.tg.k,ti:o.bt.tg.id,d:o.bt.d,mv:o.bt.mv,tot:LR.r+LR.mod,nat:LR.r,dmg:LR.dm?LR.dm.total:0});LR.cbid=S.cb.id}
+  vib(18);FXR.open();
 }
 const modTxt=n=>n?` ${n>0?"+":"−"} ${Math.abs(n)}`:"";
 function rollStat(k){
@@ -1481,6 +1490,12 @@ function rollAttack(i){
   const hb=hitBonus(w),db=dmgBonus(w);
   const dmgExpr=w.dmg+(db?(db>0?"+":"-")+Math.abs(db):"");
   doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:S.tdc,sub:(S.cond&&S.cond.Accecato?"accecato: −3 a colpire":hb?"bonus a colpire":"nessun bonus a colpire"),dmg:{expr:dmgExpr,label:"Danni"}});
+}
+function rollAttackBt(i,tg,g,need){
+  const w=weapons().find(x=>x.i===i);if(!w)return;
+  const hb=hitBonus(w),db=dmgBonus(w);
+  const dmgExpr=w.dmg+(db?(db>0?"+":"-")+Math.abs(db):"");
+  doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:null,sub:"contro "+tg.n+(S.cond&&S.cond.Accecato?" · accecato: −3":""),dmg:{expr:dmgExpr,label:"Danni"},bt:{tg,w:w.name,d:g&&g.d!=null?g.d:null,mv:need||0}});
 }
 function rollSpell(name){
   const list=SPELLS[S.cls].concat(XSP[S.cls]),sp=list.find(s=>s.n===name);if(!sp)return;
@@ -1879,8 +1894,8 @@ function act(a,el,ev){
   case "rest":rest(d.t);break;
   case "dcd":if(LR){LR.dc=(LR.dc==null?(LR.kind==="hit"?10:9):LR.dc)+num(d.d);if(LR.kind==="hit")S.tdc=LR.dc;renderRoll();save()}break;
   case "dcset":if(LR){LR.dc=num(d.v);renderRoll()}break;
-  case "reroll":if(LR)doRoll({...LR,dm:null});break;
-  case "dmgroll":if(LR&&LR.dmg){LR.dm=rollDice(LR.dmg.expr);vib(14);FXR.dmg()}break;
+  case "reroll":if(LR&&LR.kind!=="hit"&&!LR.lock)doRoll({...LR,dm:null});break;
+  case "dmgroll":if(LR&&LR.dmg&&!LR.dm){LR.dm=rollDice(LR.dmg.expr);vib(14);FXR.dmg()}break;
   case "tomaster":sendToMaster();break;
   case "cloudon":cloudOnSheet();break;
   case "cloudpin":cloudPin();break;
@@ -1896,7 +1911,7 @@ function act(a,el,ev){
   case "scninit":scnIni();break;
   case "scnatk":scnAtk();break;
   case "scnw":{const w=weapons().find(x=>x.i===i);closeSheet();if(w)scnGate(scnW(w));break}
-  case "scntg":{const t=((S.bt&&S.bt.en)||[]).find(x=>String(x.id)===String(d.id));if(GATE&&t){GATE.tg={k:"e",id:t.id,n:t.n};scnDist()}break}
+  case "scntg":{const q=String(d.id||""),k=q.slice(0,1),id=q.slice(2);const t=k==="p"?((S.bt&&S.bt.pl)||[]).map(x=>({id:x.cid,n:x.n})).find(x=>x.id===id):((S.bt&&S.bt.en)||[]).find(x=>String(x.id)===id);if(GATE&&t){GATE.tg={k:k==="p"?"p":"e",id:t.id,n:t.n};scnDist()}break}
   case "scnd":{const m=d.m==="x"?num(($("#scnm")||{}).value):num(d.m);if(m<1){toast("Scrivi quanti metri.");break}scnCheck(m);break}
   case "scngo":scnGo(num(d.n));break;
   case "scnnear":scnNear(num(d.n));break;
@@ -2024,11 +2039,11 @@ const mvLeft=()=>(!isMine()||mvBlock())?0:Math.max(0,C.vel-mvUsed());
 const mvSpend=n=>{S.mv={key:mvKey(),used:mvUsed()+n}};
 const cbPut=o=>{S.cb=Object.assign({id:Date.now()},o);save()};
 let GATE=null;
-const scnW=w=>({mode:w.kind==="d"?"d":"m",range:w.kind==="d"?(w.range||rngOf(w.desc)):0,name:w.name,tg:null,run:()=>rollAttack(w.i)});
-function scnGate(g){GATE=g;const en=(S.bt&&S.bt.en)||[];
+const scnW=w=>({mode:w.kind==="d"?"d":"m",range:w.kind==="d"?(w.range||rngOf(w.desc)):0,name:w.name,tg:null,auto:1,run:(tg,g,need)=>tg?rollAttackBt(w.i,tg,g,need):rollAttack(w.i)});
+function scnGate(g){GATE=g;const en=[...((S.bt&&S.bt.en)||[]).map(x=>({k:"e",id:x.id,n:x.n})),...((S.bt&&S.bt.pl)||[]).filter(x=>x.cid!==myId()).map(x=>({k:"p",id:x.cid,n:x.n}))];
   if(g.tg||!en.length){scnDist();return}
   showSheet(`<h2 style="text-align:center">${esc(g.name)}</h2><p class="sm mut" style="text-align:center">Chi vuoi colpire?</p>
-   ${en.map(x=>`<button class="btn" style="width:100%;margin-top:8px" data-act="scntg" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join("")}
+   ${en.map(x=>`<button class="btn" style="width:100%;margin-top:8px" data-act="scntg" data-id="${esc(x.k+":"+x.id)}">${esc(x.n)}${x.k==="p"?" (alleato)":""}</button>`).join("")}
    <button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
 function scnDist(){const g=GATE;if(!g)return;
   showSheet(`<h2 style="text-align:center">${esc(g.name)}</h2>${g.tg?`<p class="sm mut" style="text-align:center">Bersaglio: <b>${esc(g.tg.n)}</b></p>`:""}
@@ -2046,7 +2061,7 @@ function scnCheck(m){const g=GATE;if(!g)return;g.d=m;const left=mvLeft(),reach=g
   else if(need<=left)showSheet(head+`<div class="note">Per ${why} ti muovi di <b>${need} m</b> (ne hai ${left}). Poi attacchi.${thn}</div><button class="btn" style="width:100%;margin-top:10px" data-act="scngo" data-n="${need}">Muoviti di ${need} m e vai</button>`+close);
   else showSheet(head+`<div class="note bad"><b>Troppo lontano.</b> Per ${why} ti servono ${need} m di movimento e ne hai ${left}.${thn}${!isMine()?" Fuori dal tuo turno non ti muovi.":""}${mvBlock()?" "+esc(mvBlock()):""}</div>${left>0?`<button class="btn" style="width:100%;margin-top:10px" data-act="scnnear" data-n="${left}">Avvicinati di ${left} m (senza attaccare)</button>`:""}`+close)}
 function scnGo(need){const g=GATE;if(!g)return;closeSheet();if(need)mvSpend(need);
-  cbPut({k:"atk",w:g.name,tn:g.tg?g.tg.n:"",d:g.d,mv:need});render(1);g.run(g.tg);GATE=null}
+  if(!(g.auto&&g.tg))cbPut({k:"atk",w:g.name,tn:g.tg?g.tg.n:"",d:g.d,mv:need});render(1);g.run(g.tg,g,need);GATE=null}
 function scnNear(n){const g=GATE;closeSheet();mvSpend(n);cbPut({k:"mov",m:n,tn:g&&g.tg?g.tg.n:""});render(1);toast("Ti avvicini di "+n+" m.");GATE=null}
 function scnAtk(){const ws=weapons();if(!ws.length){toast("Non hai armi in mano.");return}
   if(ws.length===1){scnGate(scnW(ws[0]));return}
@@ -2087,6 +2102,12 @@ function scnRender(){const el=$("#scn"),pl=$("#scnp");if(!el||!pl)return;
   if(on&&!show){const m=isMine();pl.classList.toggle("me",m);pl.textContent=btOn()?(m?"È il tuo turno · apri lo scontro":"Scontro in corso · apri"):"Tira l'iniziativa"}}
 function render(keep){render0(keep);try{scnRender()}catch(e){}}
 setInterval(()=>{try{scnRender()}catch(e){}},4000);
+function scnEv(){
+  try{if(LR&&LR.lock&&!LR.shown&&S.res&&S.res.id===LR.cbid){LR.shown=1;renderRoll();vib(S.res.hit?[30,40,60]:12)}}catch(e){}
+  try{const ev=(btOn()&&S.bt.ev)||[];window.__evS=window.__evS||null;
+    if(window.__evS===null){window.__evS=new Set(ev.map(x=>x.id));return}
+    ev.forEach(x=>{if(window.__evS.has(x.id))return;window.__evS.add(x.id);toast(x.m);if(x.k==="dead"){vib([60,40,100]);try{snd("death")}catch(e){}}})}catch(e){}}
+setInterval(scnEv,2000);
 
 /* ---------- salvataggio online (solo sul sito) ---------- */
 const CLOUD=window.FBX?FBX.session("cdg-fb-p"):null;
@@ -2102,7 +2123,7 @@ function cloudApplyM(me,p){const ts=+String(p.updated).slice(1);if(!(ts>(+me.clo
   const __oc=Object.assign({},me.cond||{}),__ob=me.bt&&me.bt.cur,__pb=me.bt;
   const __note=()=>{try{{const on=!!(me.bt&&me.bt.on);if(window.__bon&&!on&&me===S){xReset(1);save()}window.__bon=on}if(me!==S)return;Object.keys(me.cond||{}).forEach(k=>{if(me.cond[k]&&!__oc[k]&&me.cond[k].by==="Master")toast("Condizione: "+k+", messo dal Master.")});
     if(me.bt&&me.bt.on&&me.bt.cur===(me.cloud&&me.cloud.id)&&__ob!==me.bt.cur){toast("È il tuo turno.");vib([40,60,40])}}catch(e){}};
-  if(d.q){if(d.cond!==undefined)me.cond=d.cond||{};if(d.bt!==undefined)me.bt=d.bt;if(d.ini!==undefined)me.ini=d.ini;if(d.pvNow!==undefined)me.pvNow=d.pvNow;if(d.fx!==undefined)me.fx=d.fx||{};if(d.rch&&d.rch.t>(me.rchT||0)){me.rchT=d.rch.t;(me.inv||[]).forEach(e=>{if(e.id===d.rch.id){const x=xInfo(itm(e));if(x&&x.ch)e.ch=x.ch}})}if(d.dt&&d.dt.t>(me.dtT||0)){me.dtT=d.dt.t;me.date={d:d.dt.d,m:d.dt.m}}me.cloud.mAt=ts;
+  if(d.q){if(d.cond!==undefined)me.cond=d.cond||{};if(d.bt!==undefined)me.bt=d.bt;if(d.ini!==undefined)me.ini=d.ini;if(d.res!==undefined)me.res=d.res;if(d.pvNow!==undefined)me.pvNow=d.pvNow;if(d.fx!==undefined)me.fx=d.fx||{};if(d.rch&&d.rch.t>(me.rchT||0)){me.rchT=d.rch.t;(me.inv||[]).forEach(e=>{if(e.id===d.rch.id){const x=xInfo(itm(e));if(x&&x.ch)e.ch=x.ch}})}if(d.dt&&d.dt.t>(me.dtT||0)){me.dtT=d.dt.t;me.date={d:d.dt.d,m:d.dt.m}}me.cloud.mAt=ts;
     if(me===S){fxTurn(__pb);save();C=calc();render(1);__note()}
     else{try{localStorage.setItem("cdg-char-"+ROSTER.ids.find(x=>{const c=readChar(x);return c&&c.cloud&&c.cloud.id===me.cloud.id}),JSON.stringify(me))}catch(e){}}
     return true}

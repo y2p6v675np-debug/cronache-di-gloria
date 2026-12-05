@@ -11,6 +11,8 @@ h1{font:700 26px/1.15 Georgia,"Palatino Linotype",serif;color:var(--brass);text-
 .card{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:10px 0 4px}
 input,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sf2);color:var(--ink);font-size:16px}
+input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);box-shadow:0 0 0 1000px var(--sf2) inset;transition:background-color 9999s}
+.pwr{position:relative}.pwr input{padding-right:84px}.pwr .eye{position:absolute;right:6px;top:4px;width:auto;min-height:38px;margin:0;padding:0 12px;background:transparent;color:var(--brass);border:0;font-weight:600;font-size:14px}
 textarea{min-height:200px;font:12px/1.4 ui-monospace,Menlo,monospace}
 button{width:100%;min-height:46px;margin-top:14px;border:0;border-radius:12px;background:var(--brass);color:#1d1a14;font-weight:700;font-size:15px}
 button.sec{background:var(--sf2);color:var(--ink);border:1px solid var(--line)}
@@ -23,7 +25,7 @@ ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
 <div class="lgp"><img src="img/logo-colore.webp" alt="Cronache di Gloria"></div><p class="sub">Gestionale del Master</p>
 <section class="card hide" id="s-login">
   <label for="em">Email</label><input id="em" type="email" autocomplete="username" inputmode="email">
-  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <label for="pw">Password</label><div class="pwr"><input id="pw" type="password" autocomplete="current-password"><button type="button" class="eye" id="eye">Mostra</button></div>
   <button id="go">Entra</button>
   <button class="sec" id="forgot">Ho dimenticato la password</button>
   <button class="sec" id="back">Torna indietro</button>
@@ -143,6 +145,7 @@ async function start(){
     show("s-login");msg("Non riesco a collegarmi. Riprova tra poco.",true);return}
   if(!sec||!sec.k){show("s-key");return}
   try{await openApp(sec.k,tok)}catch(e){show("s-key");msg("La chiave salvata non funziona: incollala di nuovo.",true)}}
+$("eye").onclick=()=>{const i=$("pw"),sh=i.type==="password";i.type=sh?"text":"password";$("eye").textContent=sh?"Nascondi":"Mostra"};
 $("go").onclick=async()=>{const em=$("em").value.trim(),pw=$("pw").value;if(!em||!pw){msg("Scrivi email e password.",true);return}
   msg("Accesso…");try{await SES.login(em,pw);$("pw").value="";start()}catch(e){
     const c=e.code||"";msg(/INVALID|PASSWORD|EMAIL_NOT_FOUND|USER_DISABLED/.test(c)?"Email o password non corrette.":c==="OFFLINE"?"Serve la connessione a internet.":/TOO_MANY/.test(c)?"Troppi tentativi: aspetta qualche minuto.":"Accesso non riuscito ("+c+").",true)}};
