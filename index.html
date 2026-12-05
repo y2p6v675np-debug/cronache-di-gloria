@@ -1918,6 +1918,8 @@ function act(a,el,ev){
   case "scnobj":scnObj();break;
   case "scnu":closeSheet();xgo(i,1);break;
   case "scnmag":window.__scnHide=1;go("mag");scnRender();break;
+  case "scnswap":scnSwap();break;
+  case "scnsw":scnSw(num(d.i));break;
   case "scnpass":scnPass();break;
   case "scnmov":scnMov();break;
   case "scnmv":scnMv(d.m==="x"?num(($("#scnm")||{}).value):num(d.m));break;
@@ -2063,7 +2065,8 @@ function scnCheck(m){const g=GATE;if(!g)return;g.d=m;const left=mvLeft(),reach=g
 function scnGo(need){const g=GATE;if(!g)return;closeSheet();if(need)mvSpend(need);
   if(!(g.auto&&g.tg))cbPut({k:"atk",w:g.name,tn:g.tg?g.tg.n:"",d:g.d,mv:need});render(1);g.run(g.tg,g,need);GATE=null}
 function scnNear(n){const g=GATE;closeSheet();mvSpend(n);cbPut({k:"mov",m:n,tn:g&&g.tg?g.tg.n:""});render(1);toast("Ti avvicini di "+n+" m.");GATE=null}
-function scnAtk(){const ws=weapons();if(!ws.length){toast("Non hai armi in mano.");return}
+function scnAtk(){if(btOn()&&isMine()&&actDone()){toast("Hai usato l'azione per cambiare arma: in questo turno non attacchi.");return}
+  const ws=weapons();if(!ws.length){toast("Non hai armi in mano.");return}
   if(ws.length===1){scnGate(scnW(ws[0]));return}
   showSheet(`<h2 style="text-align:center">Con quale arma?</h2>${ws.map(w=>`<button class="btn" style="width:100%;margin-top:8px" data-act="scnw" data-i="${w.i}">${esc(w.name)}<span class="xs"> · ${w.kind==="d"?"a distanza":"corpo a corpo"} · ${esc(w.dmg)}</span></button>`).join("")}<button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
 function scnObj(){const L=S.inv.map((e,i)=>({e,i,it:itm(e),x:xInfo(itm(e))})).filter(o=>o.x&&!(o.x.ch&&(o.e.ch==null?o.x.ch:o.e.ch)<=0));
@@ -2075,6 +2078,15 @@ function scnMov(){const left=mvLeft();if(left<=0){toast(mvBlock()||"Non hai più
    <button class="btn" style="width:100%;margin-top:8px" data-act="scnmv" data-m="x">Conferma</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
 function scnMv(n){const left=mvLeft();if(n<1){toast("Scrivi quanti metri.");return}if(n>left){toast("Hai solo "+left+" m di Movimento.");return}
   closeSheet();mvSpend(n);cbPut({k:"mov",m:n,tn:""});render(1);toast("Ti muovi di "+n+" m.")}
+const actKey=()=>btOn()?(S.bt.round||1)+"|"+S.bt.cur:"";
+const actDone=()=>S.act&&S.act.key===actKey()?S.act.w:"";
+function scnSwap(){
+  if(!isMine()){toast("Puoi cambiare arma solo nel tuo turno.");return}
+  if(actDone()){toast("Hai già usato la tua azione in questo turno.");return}
+  const L=S.inv.map((e,i)=>({e,i,it:itm(e)})).filter(o=>isW(o.it)&&!o.e.hand);
+  if(!L.length){toast("Non hai altre armi nello zaino.");return}
+  showSheet(`<h2 style="text-align:center">Cambia arma</h2><p class="sm mut" style="text-align:center">Cambiare arma costa la tua azione: in questo turno non attacchi più.</p>${L.map(o=>`<button class="btn" style="width:100%;margin-top:8px" data-act="scnsw" data-i="${o.i}">${esc(o.e.name||o.it.name)}<span class="xs"> · ${esc(o.it.dmg||"")}${TWOH(o.it)?" · due mani":""}</span></button>`).join("")}<button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function scnSw(i){const e=S.inv[i];if(!e||!isMine()||actDone())return;const nm=e.name||itm(e).name;closeSheet();takeHand(i,true);S.act={key:actKey(),w:nm};cbPut({k:"swap",w:nm});render(1)}
 function scnPass(){cbPut({k:"pass"});toast("Hai passato il turno: il Master lo vede.");vib(12);render(1)}
 function scnIni(){if(!iniAsk())return;if(S.cb&&S.cb.k==="ini"&&S.cb.t===S.ini.t)return;const mod=C.ib.init||0;
   doRoll({title:"Iniziativa",init:1,mod,kind:"prova",dc:null,sub:mod?"oggetti "+sgn(mod):""});
@@ -2091,7 +2103,7 @@ function scnHtml(){
   const left=mvLeft(),blk=mvBlock();
   const act=mine?`<div class="scme">Tocca a te</div>
    <section class="card"><h2>Movimento</h2><div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font:800 34px var(--display)">${left} m</span><span class="xs mut">rimasti su ${C.vel} m · 1 m = 1 casella</span></div>${blk?`<div class="note bad" style="margin-top:8px">${esc(blk)}</div>`:""}<button class="btn sec" style="width:100%;margin-top:10px" data-act="scnmov">Mi muovo…</button></section>
-   <section class="card"><h2>Azione</h2><div class="grid g2"><button class="btn" data-act="scnatk">Attacca</button><button class="btn" data-act="scnobj">Usa oggetto</button>${isCaster()?`<button class="btn" data-act="scnmag">Incantesimo</button>`:""}<button class="btn sec" data-act="scnpass">Passa il turno</button></div></section>`
+   <section class="card"><h2>Azione</h2><div class="grid g2"><button class="btn" data-act="scnatk">Attacca</button><button class="btn" data-act="scnobj">Usa oggetto</button><button class="btn" data-act="scnswap">Cambia arma</button>${isCaster()?`<button class="btn" data-act="scnmag">Incantesimo</button>`:""}<button class="btn sec" data-act="scnpass">Passa il turno</button></div></section>`
    :`<div class="scot">Tocca a ${esc(b.who||"")}</div><section class="card"><h2>Fuori dal tuo turno</h2><p class="xs mut">Puoi fare un'azione di opportunità tra un tuo turno e l'altro.</p><button class="btn sec" style="width:100%" data-act="scnatk">Azione di opportunità: attacca</button></section>`;
   return top+`<div class="scb">${act}${stat}<section class="card"><h2>Ordine di turno</h2>${list||`<p class="sm mut">Nessuno in elenco.</p>`}</section></div>`}
 function scnRender(){const el=$("#scn"),pl=$("#scnp");if(!el||!pl)return;
