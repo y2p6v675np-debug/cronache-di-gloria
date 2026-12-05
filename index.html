@@ -1495,7 +1495,7 @@ function rollAttackBt(i,tg,g,need){
   const w=weapons().find(x=>x.i===i);if(!w)return;
   const hb=hitBonus(w),db=dmgBonus(w);
   const dmgExpr=w.dmg+(db?(db>0?"+":"-")+Math.abs(db):"");
-  doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:null,sub:"contro "+tg.n+(S.cond&&S.cond.Accecato?" · accecato: −3":""),dmg:{expr:dmgExpr,label:"Danni"},bt:{tg,w:w.name,d:g&&g.d!=null?g.d:null,mv:need||0}});
+  doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:null,sub:"contro "+tg.n+(S.cond&&S.cond.Accecato?" · accecato: −3":""),dmg:{expr:dmgExpr,label:"Danni"},bt:{tg,w:w.name,wi:i,d:g&&g.d!=null?g.d:null,mv:need||0}});
 }
 function rollSpell(name){
   const list=SPELLS[S.cls].concat(XSP[S.cls]),sp=list.find(s=>s.n===name);if(!sp)return;
@@ -2115,7 +2115,7 @@ function scnRender(){const el=$("#scn"),pl=$("#scnp");if(!el||!pl)return;
 function render(keep){render0(keep);try{scnRender()}catch(e){}}
 setInterval(()=>{try{scnRender()}catch(e){}},4000);
 function scnEv(){
-  try{if(LR&&LR.lock&&!LR.shown&&S.res&&S.res.id===LR.cbid){LR.shown=1;renderRoll();vib(S.res.hit?[30,40,60]:12)}}catch(e){}
+  try{if(LR&&LR.lock&&!LR.shown&&S.res&&S.res.id===LR.cbid){LR.shown=1;renderRoll();vib(S.res.hit?[30,40,60]:12);if(S.res.hit&&!S.res.gone){try{const e=S.inv[LR.bt.wi],it=e&&itm(e);if(S.res.crit)DiceFX.burst(innerWidth/2,innerHeight*.34,90,DiceFX.GOLD,7);if(it){if(it.rar==="Leggendario")legFx(it);else fxEquip(it)}}catch(_e){}}}}catch(e){}
   try{const ev=(btOn()&&S.bt.ev)||[];window.__evS=window.__evS||null;
     if(window.__evS===null){window.__evS=new Set(ev.map(x=>x.id));return}
     ev.forEach(x=>{if(window.__evS.has(x.id))return;window.__evS.add(x.id);toast(x.m);if(x.k==="dead"){vib([60,40,100]);try{snd("death")}catch(e){}}})}catch(e){}}
