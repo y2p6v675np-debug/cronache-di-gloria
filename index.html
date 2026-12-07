@@ -3443,7 +3443,7 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
 /* ---------- invio al Master ---------- */
 function masterData(){
   C=calc();const it=x=>ITEMS[x.id]||{};
-  const d={v:1,t:Date.now(),cn:S.cond||{},iv:S.immVen?1:0,ev:S.ev||null,cb:S.cb||null,ac:btOn()&&isMine()?{k:bk(),a:actDone()||"",t:S.act&&S.act.key===actKey()&&S.act.atk?1:0}:null,ca:(S.inv||[]).map(e=>{const x=xInfo(itm(e));return x&&x.ch?{id:e.id,n:itm(e).name,c:e.ch==null?x.ch:e.ch,m:x.ch}:null}).filter(o=>o&&o.c<o.m),fx:Object.fromEntries(fxList().map(n=>[n,{t:S.fx[n].t,s:FXN[n].s}])),n:S.name||"Senza nome",r:S.race,c:S.cls,sx:S.sex||"m",l:C.lvl,from:S.start||"",
+  const d={v:1,t:Date.now(),cn:S.cond||{},iv:S.immVen?1:0,ev:S.ev||null,cb:S.cb||null,bo:btOn()?1:0,ac:btOn()&&isMine()?{k:bk(),a:actDone()||"",t:S.act&&S.act.key===actKey()&&S.act.atk?1:0}:null,ca:(S.inv||[]).map(e=>{const x=xInfo(itm(e));return x&&x.ch?{id:e.id,n:itm(e).name,c:e.ch==null?x.ch:e.ch,m:x.ch}:null}).filter(o=>o&&o.c<o.m),fx:Object.fromEntries(fxList().map(n=>[n,{t:S.fx[n].t,s:FXN[n].s}])),n:S.name||"Senza nome",r:S.race,c:S.cls,sx:S.sex||"m",l:C.lvl,from:S.start||"",
     pv:[pvNow(),C.pvMax],dc:C.prot,vel:C.vel,g:S.gold|0,
     st:STATS.map(([k,nm])=>[nm,shownStat(k),C.st[k].mod]),
     w:weapons().map(x=>[x.name,x.dmg,hitBonus(x),dmgBonus(x),x.kind==="d"?(x.range||0):-1]),
