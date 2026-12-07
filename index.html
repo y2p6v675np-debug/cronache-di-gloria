@@ -324,12 +324,13 @@ function stat(){if(ST)return ST;const m=C;let g=`<rect x="${-m}" y="${-m}" width
  g+=TR.map(torchS).join('')+FX.filter(x=>x!=='SEA').join('')+crit();ST=g;return g}
 let GR0=null;function html(list,me,grid,ov){GRID=grid!==false;if(GR0!==GRID){ST=null;GR0=GRID}const m=C;const v=cur();const zb=(t,l)=>`<button data-mz="${t}" aria-label="${l}" style="width:34px;height:34px;border-radius:50%;border:1px solid #fff8;background:#000b;color:#fff;font-size:18px;line-height:1;padding:0;cursor:pointer">${t==="in"?"+":t==="out"?"−":"⤢"}</button>`;return `<div style="position:relative"><svg id="cdgmap" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" style="width:100%;display:block;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:0.5px solid var(--border)">${stat()}<g id="ovl" style="pointer-events:none">${ov||''}</g><g id="pws">${pawnsS(list,me)}</g></svg><div style="position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px">${zb('in','Ingrandisci')}${zb('out','Rimpicciolisci')}${zb('0','Mappa intera')}</div></div>`}
 function blocked(x,y){return!cin(x,y)||!!(occ[y][x]&&occ[y][x].t!=='water')}
-function place(list){const taken=new Set(list.filter(p=>p.x!=null).map(p=>p.x+','+p.y)),mid=DR[0]?{x:DR[0].x+DR[0].w/2,y:DR[0].y+DR[0].h/2}:{x:W/2,y:H-1.5},cells=[];
+function stairPos(){const o=O.find(b=>b.t==='stairs');return o?{x:o.x+o.w/2-.5,y:o.y+o.h/2-.5}:null}
+function place(list,opt){opt=opt||{};const taken=new Set(list.filter(p=>p.x!=null).map(p=>p.x+','+p.y)),mid=opt.at?opt.at:DR[0]?{x:DR[0].x+DR[0].w/2,y:DR[0].y+DR[0].h/2}:{x:W/2,y:H-1.5},cells=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(IN[y][x]&&!occ[y][x]&&!taken.has(x+','+y))cells.push([x,y]);
  cells.sort((a,b)=>Math.hypot(a[0]-mid.x,a[1]-mid.y)-Math.hypot(b[0]-mid.x,b[1]-mid.y));
  list.filter(p=>p.pl&&p.x==null).forEach(p=>{const c=cells.shift();if(c){p.x=c[0];p.y=c[1]}});
  const pls=list.filter(p=>p.pl&&p.x!=null);
- list.filter(p=>!p.pl&&p.x==null).forEach(p=>{let pool=cells.filter(c=>!pls.length||pls.every(q=>Math.hypot(c[0]-q.x,c[1]-q.y)>=5));if(!pool.length)pool=cells;if(!pool.length)return;const k=Math.floor(Math.random()*pool.length),c=pool[k];cells.splice(cells.indexOf(c),1);p.x=c[0];p.y=c[1]})}
+ if(opt.noEn)return;list.filter(p=>!p.pl&&p.x==null).forEach(p=>{let pool=cells.filter(c=>!pls.length||pls.every(q=>Math.hypot(c[0]-q.x,c[1]-q.y)>=5));if(!pool.length)pool=cells;if(!pool.length)return;const k=Math.floor(Math.random()*pool.length),c=pool[k];cells.splice(cells.indexOf(c),1);p.x=c[0];p.y=c[1]})}
 let VB=null;
 function base(){return{x:-C,y:-C,w:(W+2)*C,h:(H+2)*C}}
 function setVB(sv,x,y,w){const bs=base();w=Math.max(bs.w/6,Math.min(bs.w,w));const h=w*bs.h/bs.w;x=Math.max(bs.x,Math.min(bs.x+bs.w-w,x));y=Math.max(bs.y,Math.min(bs.y+bs.h-h,y));VB={x,y,w,h};sv.setAttribute('viewBox',x+' '+y+' '+w+' '+h)}
@@ -365,7 +366,7 @@ function heroIc(c){c=String(c||'').toLowerCase();return/guerrier|barbar|cavalier
 function look(n){n=String(n||'').toLowerCase();return/lup|cane|segugi|iena/.test(n)?{k:'wolf',c:'#D85A30'}:/orso/.test(n)?{k:'bear',c:'#8a4a2a'}:/schelet|zombi|non mort|spettr|lich|fantasm|mummi|scheletr/.test(n)?{k:'skull',c:'#6a6a78'}:/ragn|aracn/.test(n)?{k:'spider',c:'#4a3a5a'}:{k:'dot',c:'#A32D2D'}}
 function coin(k,c,L,px){px=px||28;return `<svg width="${px}" height="${px}" viewBox="-14 -14 28 28" style="flex:none"><circle r="12" fill="${c}" stroke="#fff" stroke-width="2"/><g transform="scale(1.1)">${glyph(k,c,L)}</g></svg>`}
 function stairAt(x,y){const o=O.find(b=>b.t==='stairs'&&x>=b.x-1&&x<=b.x+b.w&&y>=b.y-1&&y<=b.y+b.h);return o?o.u||null:null}
-return{ovS,pcost,reach,PAL,heroIc,look,coin,places:PLACES,build,html,place,attach,css,cover,dist,pname,pawnsS,blocked,stairAt,size:()=>({W,H})}
+return{ovS,pcost,reach,PAL,heroIc,look,coin,places:PLACES,build,html,place,attach,css,cover,dist,pname,pawnsS,blocked,stairAt,stairPos,size:()=>({W,H})}
 })();
 </script>
 <title>Scheda Giocatori Cronache di Gloria</title>
