@@ -2460,7 +2460,7 @@ const myId=()=>S.cloud&&S.cloud.id;
 const isMine=()=>btOn()&&S.bt.cur===myId();
 const mvKey=()=>btOn()?bk()+xph():"";
 const mvUsed=()=>Math.max(S.mv&&S.mv.key===mvKey()?S.mv.used:0,(()=>{const b=S.bt;return b&&b.map&&isMine()&&!xph()&&b.map.mvr===b.round&&b.map.mvc===myId()?((b.map.mvu||{})[myId()]||0):0})());
-const mvBlock=()=>S.cond&&S.cond.Afferrato?"Afferrato: non ti muovi finché non ti liberi.":S.cond&&S.cond.Atterrato?"Atterrato: il Movimento serve per rialzarti.":"";
+const mvBlock=()=>btOn()&&isMine()&&S.act&&S.act.key===actKey()&&S.act.atk?"Hai già attaccato: il movimento di questo turno è finito.":S.cond&&S.cond.Afferrato?"Afferrato: non ti muovi finché non ti liberi.":S.cond&&S.cond.Atterrato?"Atterrato: il Movimento serve per rialzarti.":"";
 const mvLeft=()=>(!isMine()||mvBlock())?0:Math.max(0,C.vel*(mvRun()?2:1)-mvUsed());
 const mvSpend=n=>{S.mv={key:mvKey(),used:mvUsed()+n,run:mvRun()}};
 const cbPut=o=>{S.cb=Object.assign({id:Date.now()},o);save()};
@@ -2470,8 +2470,9 @@ function dMM(expr){let mn=0,mx=0;(String(expr||"").replace(/\s/g,"").match(/[+-]
 function dgLv(mm,pv){if(!mm||!(pv>0))return"";return mm[0]>=pv?"l":mm[1]>=pv?"i":"n"}
 function dgTag(lv){return lv==="l"?'<b style="color:#c0392b">letale</b>':lv==="i"?'<b style="color:#d68910">incerto</b>':lv==="n"?'<b style="color:#1e8449">non letale</b>':""}
 function rpTag(rp){return rp===2?" · al riparo totale":rp===1?" · al riparo parziale":""}
-function askRun(q){try{if(!btOn()||!isMine()){toast("Il pad chiede un'azione, ma non è il tuo turno.");return}vib([30,40,30]);
+function askRun(q){try{if(!btOn()||(!isMine()&&q.k!=="opp")){toast("Il pad chiede un'azione, ma non è il tuo turno.");return}vib([30,40,30]);
   if(q.k==="atk"){window.__askTg=q.tg;setTimeout(()=>{window.__askTg=null},60000);toast("Dal tavolo: attacchi "+(q.n||"il bersaglio")+".");scnAtk();return}
+  if(q.k==="opp"){if(!btOn())return;window.__askTg=q.tg;setTimeout(()=>{window.__askTg=null},60000);toast("Azione di opportunità su "+(q.n||"il bersaglio")+": un solo tiro per colpire.");scnAtk();return}
   if(q.k==="arma"){toast("Dal tavolo: cambia arma.");scnSwap();return}
   if(q.k==="obj"){toast("Dal tavolo: usa un oggetto.");scnObj();return}
   if(q.k==="mag"){if(!actOk("atk"))return;toast("Dal tavolo: scegli l'incantesimo.");window.__scnHide=1;go("mag");scnRender();return}}catch(e){}}
@@ -3441,7 +3442,7 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
 /* ---------- invio al Master ---------- */
 function masterData(){
   C=calc();const it=x=>ITEMS[x.id]||{};
-  const d={v:1,t:Date.now(),cn:S.cond||{},iv:S.immVen?1:0,ev:S.ev||null,cb:S.cb||null,ac:btOn()&&isMine()?{k:bk(),a:actDone()||""}:null,ca:(S.inv||[]).map(e=>{const x=xInfo(itm(e));return x&&x.ch?{id:e.id,n:itm(e).name,c:e.ch==null?x.ch:e.ch,m:x.ch}:null}).filter(o=>o&&o.c<o.m),fx:Object.fromEntries(fxList().map(n=>[n,{t:S.fx[n].t,s:FXN[n].s}])),n:S.name||"Senza nome",r:S.race,c:S.cls,sx:S.sex||"m",l:C.lvl,from:S.start||"",
+  const d={v:1,t:Date.now(),cn:S.cond||{},iv:S.immVen?1:0,ev:S.ev||null,cb:S.cb||null,ac:btOn()&&isMine()?{k:bk(),a:actDone()||"",t:S.act&&S.act.key===actKey()&&S.act.atk?1:0}:null,ca:(S.inv||[]).map(e=>{const x=xInfo(itm(e));return x&&x.ch?{id:e.id,n:itm(e).name,c:e.ch==null?x.ch:e.ch,m:x.ch}:null}).filter(o=>o&&o.c<o.m),fx:Object.fromEntries(fxList().map(n=>[n,{t:S.fx[n].t,s:FXN[n].s}])),n:S.name||"Senza nome",r:S.race,c:S.cls,sx:S.sex||"m",l:C.lvl,from:S.start||"",
     pv:[pvNow(),C.pvMax],dc:C.prot,vel:C.vel,g:S.gold|0,
     st:STATS.map(([k,nm])=>[nm,shownStat(k),C.st[k].mod]),
     w:weapons().map(x=>[x.name,x.dmg,hitBonus(x),dmgBonus(x),x.kind==="d"?(x.range||0):-1]),
