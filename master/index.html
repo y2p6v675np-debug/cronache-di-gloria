@@ -93,8 +93,8 @@ ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-try{localStorage.removeItem("cdg-fb-m");localStorage.removeItem("cdg-mk")}catch(e){}
-const SES=FBX.session("cdg-fb-m",1);
+try{localStorage.removeItem("cdg-mk");sessionStorage.removeItem("cdg-fb-m")}catch(e){}
+const SES=FBX.session("cdg-fb-m",0);
 const show=id=>{["s-login","s-rules","s-key"].forEach(x=>$(x).classList.toggle("hide",x!==id))};
 const msg=(t,bad)=>{const m=$("msg");if(!t){m.classList.add("hide");return}m.textContent=t;m.classList.remove("hide");m.classList.toggle("bad",!!bad)};
 const hex=h=>new Uint8Array((h.match(/[0-9a-f]{2}/g)||[]).map(x=>parseInt(x,16)));
