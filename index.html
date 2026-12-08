@@ -2483,7 +2483,7 @@ function askRun(q){try{if(btOn()&&(isMine()||q.k==="opp")){try{fxMsg(q.k==="opp"
   if(q.k==="obj"){toast("Dal tavolo: usa un oggetto.");scnObj();return}
   if(q.k==="mag"){if(!actOk("atk"))return;toast("Dal tavolo: scegli l'incantesimo.");window.__scnHide=1;go("mag");scnRender();return}}catch(e){}}
 function scnGate(g){GATE=g;if(window.__askTg&&window.__askK!==bk())window.__askTg=null;if(window.__askTg&&!g.tg&&!g.multi){const q=window.__askTg;window.__askTg=null;const t=q.k==="p"?((S.bt&&S.bt.pl)||[]).map(x=>({id:x.cid,n:x.n,rp:x.rp||0})).find(x=>x.id===q.id):((S.bt&&S.bt.en)||[]).find(x=>String(x.id)===String(q.id));if(t){const rp=Math.max(t.rp||0,mpCovP(q.k,t)||0);if(rp<2)g.tg={k:q.k,id:t.id,n:t.n,rp}}}const en=[...((S.bt&&S.bt.en)||[]).map(x=>({k:"e",id:x.id,n:x.n,rp:x.rp||0,dn:x.dn,dx:x.dx,ep:x.ep})),...((S.bt&&S.bt.pl)||[]).filter(x=>x.cid!==myId()).map(x=>({k:"p",id:x.cid,n:x.n,rp:x.rp||0}))];
-  if(g.tg||!en.length){scnDist();return}
+  if(g.tg||!en.length){if(!(g.tg&&mpAuto()))scnDist();return}
   if(g.multi){g.sel=[];scnMtShow(en);return}
   showSheet(`<h2 style="text-align:center">${esc(g.name)}</h2><p class="sm mut" style="text-align:center">Chi vuoi colpire?</p>
    ${en.map(x=>`<button class="btn" style="width:100%;margin-top:8px" data-act="scntg" data-id="${esc(x.k+":"+x.id)}" ${x.rp===2?"disabled style=\"width:100%;margin-top:8px;opacity:.5\"":""}>${esc(x.n)}${x.k==="p"?" (alleato)":""}<span class="xs">${rpTag(x.rp)}</span>${x.k==="e"&&x.ep>0?`<span class="xs" style="display:block;font-weight:400">Il tuo colpo: ${dgTag(dgLv(g.de?dMM(g.de):null,x.ep))||"?"}${x.dx?` · Il suo colpo su di te: ${dgTag(dgLv([x.dn,x.dx],pvNow()))}`:""}</span>`:""}</button>`).join("")}
