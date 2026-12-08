@@ -2654,7 +2654,7 @@ async function cloudCheckAll(){if(!CLOUD)return;const list=ROSTER.ids.map(x=>x==
   for(const c of list){if(await cloudRemoved(t,c)){cloudGone(c);return}}}
 setTimeout(()=>{try{cloudCheckAll()}catch(e){}},1500);
 async function cloudSync(){if(!CLOUD||!S.cloud||!S.cloud.id||CST.busy)return;try{const t=await CLOUD.anon();if(await cloudRemoved(t,S))cloudGone(S)}catch(e){}}
-let __cs=0;setInterval(()=>{__cs++;if(document.visibilityState==="visible"&&(btOn()||__cs%4===0))cloudSync()},1500);
+let __cs=0;setInterval(()=>{__cs++;if(document.visibilityState==="visible"&&(btOn()||__cs%3===0))cloudSync()},2000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")cloudSync()});
 window.addEventListener("online",()=>{if(CLOUD&&S.cloud&&CST.err)cloudPush()});
 const hhmm=t=>{try{return new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}catch(e){return""}};
