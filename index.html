@@ -65,13 +65,27 @@ const PLACES=[
 {id:'lab',g:'Edifici',n:'Laboratorio di un mago'},
 {id:'cantina',g:'Edifici',n:'Cantina'},
 {id:'stalla',g:'Edifici',n:'Stalla'},
+{id:'fucina',g:'Edifici',n:'Fucina del fabbro'},
+{id:'emporio',g:'Edifici',n:'Emporio'},
+{id:'magazzino',g:'Edifici',n:'Magazzino'},
+{id:'mercato',g:'Città',n:'Piazza del mercato'},
+{id:'piazza',g:'Città',n:'Piazza con fontana'},
+{id:'vicolo',g:'Città',n:'Vicolo stretto'},
+{id:'porto',g:'Città',n:'Molo del porto'},
+{id:'cimitero',g:'Città',n:'Cimitero'},
 {id:'nave',g:'Mezzi',n:'Nave',fl:['Coperta','Stiva']},
-{id:'foresta',g:'Aperto e sotterranei',n:'Foresta'},
-{id:'campo',g:'Aperto e sotterranei',n:'Accampamento in una radura'},
-{id:'mercato',g:'Aperto e sotterranei',n:'Piazza del mercato'},
-{id:'rovine',g:'Aperto e sotterranei',n:'Rovine'},
-{id:'ponte',g:'Aperto e sotterranei',n:'Ponte di corda sul burrone'},
-{id:'caverna',g:'Aperto e sotterranei',n:'Caverna'}];
+{id:'foresta',g:'Natura',n:'Foresta'},
+{id:'campo',g:'Natura',n:'Accampamento in una radura'},
+{id:'strada',g:'Natura',n:'Strada con carro'},
+{id:'palude',g:'Natura',n:'Palude'},
+{id:'spiaggia',g:'Natura',n:'Spiaggia'},
+{id:'montagna',g:'Natura',n:'Sentiero di montagna'},
+{id:'rovine',g:'Natura',n:'Rovine'},
+{id:'ponte',g:'Natura',n:'Ponte di corda sul burrone'},
+{id:'caverna',g:'Sotterranei',n:'Caverna'},
+{id:'miniera',g:'Sotterranei',n:'Miniera'},
+{id:'catacombe',g:'Sotterranei',n:'Catacombe'},
+{id:'fogne',g:'Sotterranei',n:'Fogne'}];
 const SP={
 table:{k:'box',top:'#b0814a',side:'#76502a',ht:9,n:'tavolo',cv:1},
 counter:{k:'box',top:'#946236',side:'#5f3d1e',ht:14,n:'bancone',cv:1},
@@ -170,12 +184,12 @@ chiesa(){setup(16,14,null,{fl:'#bdb8ae',pat:'stone',out:'#2a2a2e',wl:'#55524c'})
 cripta(){setup(16,12,null,{fl:'#7e7e86',pat:'stone',out:'#1c1c20',wl:'#46464e'});door('s',7);put('stairs',2,2,{wall:'n',u:'su'});
  for(let i=0;i<6;i++)put('coffin',1,2,{pad:1});for(let i=0;i<4;i++)put('pillar',1,1,{pad:1});put('altar',3,1,{wall:'n'});put('statue',1,1,{wall:'any'});for(let i=0;i<8;i++){const c=put('crystal',1,1,{wall:'any'});}perim(6);dust(10,'#9fe');},
 prigione(){const v=ri(0,2);
- if(v===0){setup(16,10,null,{fl:'#85858c',pat:'stone',out:'#1c1c20',wl:'#46464e'});door('s',ri(2,12));for(let i=0;i<3;i++){const x=1+i*5;at('bars',x,1,4,1);at('part',x+4,1,1,3);at('bars',x,4,4,1);for(let j=1;j<4;j++)if(cin(x+1,j))rsv[j][x+1]=1;put('bed',1,2,{r:{x0:x,x1:x+3,y0:1,y1:3}})}
+ if(v===0){setup(16,10,null,{fl:'#85858c',pat:'stone',out:'#1c1c20',wl:'#46464e'});door('s',ri(2,12));for(let i=0;i<3;i++){const x=1+i*5;at('bars',x,1,4,1);at('part',x+4,1,1,3);at('bars',x,4,3,1);for(let j=1;j<4;j++)if(cin(x+1,j))rsv[j][x+1]=1;put('bed',1,2,{r:{x0:x,x1:x+3,y0:1,y1:3}})}
   put('table',2,1,{pad:1,chairs:1,r:{x0:1,x1:W-2,y0:6,y1:H-2}});for(let i=0;i<2;i++)put('barrel',1,1,{wall:'any',r:{x0:0,x1:W-1,y0:5,y1:H-1}});put('chest',1,1,{wall:'any',r:{x0:0,x1:W-1,y0:5,y1:H-1}});perim(5)}
  else if(v===1){setup(20,11,null,{fl:'#76767e',pat:'stone',out:'#16161a',wl:'#40404a'});door('w',4);
-  for(let i=0;i<4;i++){const x=1+i*5;at('part',x+4,1,1,3);at('part',x+4,7,1,3);at('bars',x,4,4,1);at('bars',x,6,4,1);if(rn()>.2)put('bed',1,1,{r:{x0:x,x1:x+3,y0:1,y1:3}});if(rn()>.2)put('bed',1,1,{r:{x0:x,x1:x+3,y0:7,y1:9}})}
+  for(let i=0;i<4;i++){const x=1+i*5;if(x+4<W){at('part',x+4,1,1,3);at('part',x+4,7,1,3)}at('bars',x,4,3,1);at('bars',x,6,3,1);if(rn()>.2)put('bed',1,1,{r:{x0:x,x1:x+3,y0:1,y1:3}});if(rn()>.2)put('bed',1,1,{r:{x0:x,x1:x+3,y0:7,y1:9}})}
   put('rack',2,1,{wall:'any',r:{x0:0,x1:W-1,y0:4,y1:6}});for(let i=0;i<2;i++)put('barrel',1,1,{});perim(7);dust(8,'#cfc')}
- else{setup(16,12,null,{fl:'#7a7a82',pat:'stone',out:'#16161a',wl:'#40404a'});door('s',ri(3,11));at('bars',1,1,3,1);at('bars',1,4,3,1);at('part',4,1,1,4);if(rn()>.3)put('bed',1,2,{r:{x0:1,x1:3,y0:1,y1:3}});
+ else{setup(16,12,null,{fl:'#7a7a82',pat:'stone',out:'#16161a',wl:'#40404a'});door('s',ri(3,11));at('bars',1,1,3,1);at('bars',1,4,2,1);at('part',4,1,1,4);if(rn()>.3)put('bed',1,2,{r:{x0:1,x1:3,y0:1,y1:3}});
   put('table',3,2,{pad:1,chairs:1,r:{x0:5,x1:W-2,y0:3,y1:H-3}});put('rack',2,1,{wall:'any',pad:1});put('fire',1,2,{wall:'e'});put('shelf',2,1,{wall:'n'});for(let i=0;i<2;i++)put('barrel',1,1,{wall:'any'});put('chest',1,1,{wall:'any'});put('statue',1,1,{wall:'any'});perim(6)}},
 cucine(){setup(16,11,null,{fl:'#b4a48a',pat:'stone',out:'#2a2a2e',wl:'#5a4a3a'});door('s',ri(3,12));put('fire',3,2,{wall:'n',pad:1});put('fire',2,2,{wall:'w'});for(let i=0;i<2;i++)put('table',3,2,{pad:1});put('cauldron',1,1,{pad:1});put('cauldron',1,1,{pad:1});for(let i=0;i<4;i++)put('barrel',1,1,{wall:'any'});for(let i=0;i<4;i++)put('crate',1,1,{wall:'any'});put('shelf',2,1,{wall:'any'});put('shelf',2,1,{wall:'any'});perim(5);dust(8,'#fff')},
 armeria(){setup(16,11,null,{fl:'#8f8f96',pat:'stone',out:'#2a2a2e',wl:'#55555d'});door('s',7);for(let x=1;x<W-2;x+=3)at('shelf',x,1,2,1);for(let i=0;i<6;i++)put('statue',1,1,{wall:'any'});put('rack',3,1,{pad:1});put('rack',3,1,{pad:1});put('table',3,2,{pad:1});for(let i=0;i<3;i++)put('chest',1,1,{wall:'any'});put('crate',1,1,{wall:'any'});rug(5,H-5,6,3,'#5a2a2a','#d4ae2c');perim(6)},
@@ -221,6 +235,20 @@ ponte(){const p=[[0,0],[6,0],[6,4],[16,4],[16,0],[22,0],[22,12],[16,12],[16,8],[
  [[6,4],[6,7],[15,4],[15,7]].forEach(q=>{});at('post',5,3,1,1);at('post',5,8,1,1);at('post',16,3,1,1);at('post',16,8,1,1);
  for(let i=0;i<5;i++)put('rock',1,1,{r:{x0:0,x1:5,y0:0,y1:H-1}});for(let i=0;i<5;i++)put('rock',1,1,{r:{x0:16,x1:W-1,y0:0,y1:H-1}});for(let i=0;i<3;i++){put('tree',1,1,{r:{x0:0,x1:4,y0:0,y1:H-1}});put('tree',1,1,{r:{x0:17,x1:W-1,y0:0,y1:H-1}})}
  for(let i=0;i<4;i++)FX.push(`<ellipse class="ms" cx="${rn()*W*C}" cy="${(4+rn()*4)*C}" rx="60" ry="10" fill="#fff" style="animation-delay:${(rn()*5).toFixed(1)}s"/>`)},
+fucina(){setup(14,10,null,{fl:'#7a6a58',pat:'stone',out:'#1c1a18',wl:'#4a3d30'});door('s',ri(3,9));put('fire',3,2,{wall:'n',pad:1});put('rack',2,1,{wall:'any'});put('table',2,1,{pad:1});put('cauldron',1,1,{pad:0});for(let i=0;i<3;i++)put('crate',1,1,{wall:'any'});for(let i=0;i<2;i++)put('barrel',1,1,{wall:'any'});put('shelf',2,1,{wall:'any'});put('chest',1,1,{wall:'any'});perim(4)},
+emporio(){setup(16,11,null,{fl:'#c9a56b',pat:'plank',out:'#2e2a26',wl:'#6b4a2a'});door('s',ri(3,12));put('counter',5,1,{wall:'n',pad:1});for(let i=0;i<3;i++)put('shelf',2,1,{wall:'any'});for(let i=0;i<3;i++)put('crate',1,1,{wall:'any'});for(let i=0;i<3;i++)put('barrel',1,1,{wall:'any'});put('table',2,1,{pad:1,chairs:1});put('ward',1,1,{wall:'any'});put('chest',1,1,{wall:'any'});rug(5,H-4,5,2,'#5a2a2a','#d4ae2c');perim(5)},
+magazzino(){setup(18,11,null,{fl:'#9a8460',pat:'plank',out:'#2e2a26',wl:'#5a4a30'});door('s',ri(3,14));for(let i=0;i<3;i++)put('shelf',2,1,{wall:'n'});for(let i=0;i<9;i++)put('crate',ri(1,2),1,{});for(let i=0;i<6;i++)put('barrel',1,1,{});put('cart',2,2,{pad:1});put('hay',1,1,{wall:'any'});put('hay',1,1,{wall:'any'});perim(5)},
+piazza(){setup(24,16,null,{fl:'#a8a8ae',pat:'stone',out:'#4a4a50',edge:null});add('font',W/2-1|0,H/2-1|0,2,2,{});for(let i=0;i<4;i++)put('statue',1,1,{pad:1});for(let i=0;i<6;i++)put('pew',2,1,{pad:1});for(let i=0;i<4;i++)put('tree',2,2,{});for(let i=0;i<3;i++)put('barrel',1,1,{});for(let i=0;i<2;i++)put('crate',1,1,{});put('cart',2,2,{pad:1});for(let i=0;i<2;i++)put('stall',3,2,{pad:1})},
+vicolo(){setup(24,8,null,{fl:'#8c8c92',pat:'stone',out:'#26262a',wl:'#4a4a52'});door('w',ri(2,5));door('e',ri(2,5));for(let i=0;i<5;i++)put('crate',1,1,{wall:'any'});for(let i=0;i<4;i++)put('barrel',1,1,{wall:'any'});put('cart',2,2,{wall:'any'});put('ward',1,1,{wall:'n'});for(let i=0;i<3;i++)put('rubble',1,1,{});perim(6)},
+porto(){setup(24,12,null,{fl:'#a07c4a',pat:'plank',out:'#2f78ae',edge:null});FX.unshift('SEA');for(let i=0;i<8;i++)put('post',1,1,{wall:'any'});for(let i=0;i<6;i++)put('crate',ri(1,2),1,{});for(let i=0;i<5;i++)put('barrel',1,1,{});put('cart',2,2,{pad:1});put('cart',2,2,{pad:1});put('stall',3,2,{pad:1});put('hay',1,1,{});put('hay',1,1,{})},
+cimitero(){setup(20,14,null,{fl:'#5d7f45',pat:'grass',out:'#26331c',edge:null});put('ruin',5,1,{wall:'n'});for(let i=0;i<9;i++)put('coffin',1,2,{pad:1});for(let i=0;i<3;i++)put('statue',1,1,{pad:1});for(let i=0;i<4;i++)put('rock',1,1,{});for(let i=0;i<5;i++)put('tree',2,2,{});for(let i=0;i<5;i++)put('bush',1,1,{});for(let i=0;i<4;i++)put('post',1,1,{wall:'any'});dust(10,'#cfe')},
+strada(){setup(24,12,null,{fl:'#7f9a58',pat:'grass',out:'#34471f',edge:null});F.push(`<rect x="0" y="${4*C}" width="${W*C}" height="${4*C}" fill="#b79a64" opacity=".92"/><rect x="0" y="${4*C}" width="${W*C}" height="${4*C}" fill="none" stroke="#8f7648" stroke-width="2" stroke-dasharray="10 8"/>`);put('cart',2,2,{pad:1,r:{x0:2,x1:W-3,y0:4,y1:6}});for(let i=0;i<3;i++)put('crate',1,1,{pad:0,r:{x0:2,x1:W-3,y0:4,y1:7}});put('barrel',1,1,{r:{x0:2,x1:W-3,y0:4,y1:7}});put('hay',1,1,{r:{x0:2,x1:W-3,y0:4,y1:7}});for(let x=0;x<W;x+=2){if(rn()>.35)put('tree',2,2,{r:{x0:x,x1:x+1,y0:0,y1:2}});if(rn()>.45)put('tree',2,2,{r:{x0:x,x1:x+1,y0:H-3,y1:H-1}})}for(let i=0;i<6;i++)put('bush',1,1,{});for(let i=0;i<3;i++)put('rock',1,1,{})},
+palude(){setup(22,14,null,{fl:'#6b7f45',pat:'grass',out:'#2b3a1f',edge:null});for(let k=0;k<5;k++){const cx=ri(3,W-4),cy=ri(3,H-4),rx=ri(2,4),ry=ri(1,3);for(let y=cy-ry;y<=cy+ry;y++)for(let x=cx-rx;x<=cx+rx;x++)if(cin(x,y)&&!occ[y][x]&&((x-cx)/rx)**2+((y-cy)/ry)**2<=1)occ[y][x]={t:'water',cv:0};F.push(`<ellipse cx="${(cx+.5)*C}" cy="${(cy+.5)*C}" rx="${(rx+.5)*C}" ry="${(ry+.5)*C}" fill="#3f6a55"/><ellipse cx="${(cx+.5)*C}" cy="${(cy+.5)*C}" rx="${(rx+.5)*C}" ry="${(ry+.5)*C}" fill="none" stroke="#9ad0b0" stroke-width="2" stroke-dasharray="5 9" opacity=".5"/>`)}for(let i=0;i<6;i++)put('tree',2,2,{});for(let i=0;i<9;i++)put('bush',1,1,{});for(let i=0;i<4;i++)put('rock',1,1,{});for(let i=0;i<3;i++)put('post',1,1,{});dust(10,'#cfa')},
+spiaggia(){const p=[[0,0],[15,0],[17,2],[16,5],[18,8],[16,11],[17,14],[0,14]];setup(20,14,p,{fl:'#e3cf94',pat:'dirt',out:'#2f78ae',edge:null});FX.unshift('SEA');for(let i=0;i<6;i++)put('rock',1,1,{wall:'any'});for(let i=0;i<5;i++)put('bush',1,1,{r:{x0:0,x1:8,y0:0,y1:H-1}});for(let i=0;i<3;i++)put('post',1,1,{});put('tent',2,2,{pad:1,r:{x0:1,x1:8,y0:1,y1:H-2}});for(let i=0;i<3;i++)put('crate',1,1,{});put('barrel',1,1,{});put('rubble',1,1,{});put('rubble',1,1,{})},
+montagna(){setup(22,13,null,{fl:'#8a867a',pat:'dirt',out:'#2a2a2e',edge:'cliff',wl:'#4a463e'});for(let i=0;i<7;i++)put('rock',2,2,{});for(let i=0;i<6;i++)put('rock',1,1,{});for(let i=0;i<4;i++)put('spike',1,1,{wall:'any'});for(let i=0;i<3;i++)put('bush',1,1,{});for(let i=0;i<2;i++)put('tree',1,1,{});put('ruin',3,1,{});put('rubble',1,1,{})},
+miniera(){setup(22,12,null,{fl:'#5a5048',pat:'dirt',out:'#100e0c',wl:'#2a2420'});door('w',ri(3,8));for(let i=0;i<6;i++)put('post',1,1,{pad:1});for(let i=0;i<8;i++)put('rock',1,1,{wall:'any'});put('rack',2,1,{wall:'any'});for(let i=0;i<2;i++)put('cart',2,2,{pad:1});for(let i=0;i<3;i++)put('crate',1,1,{wall:'any'});for(let i=0;i<2;i++)put('barrel',1,1,{wall:'any'});for(let i=0;i<6;i++)put('crystal',1,1,{wall:'any'});perim(7);dust(8,'#cba')},
+catacombe(){setup(20,13,null,{fl:'#6e6e76',pat:'stone',out:'#16161a',wl:'#3c3c44'});door('s',ri(3,16));for(let i=0;i<10;i++)put('coffin',1,2,{pad:1});for(let i=0;i<6;i++)put('pillar',1,1,{pad:1});put('altar',3,1,{wall:'n'});for(let i=0;i<2;i++)put('statue',1,1,{wall:'any'});for(let i=0;i<5;i++)put('crystal',1,1,{wall:'any'});perim(8);dust(12,'#9fe')},
+fogne(){setup(24,12,null,{fl:'#5c6a5c',pat:'stone',out:'#10140f',wl:'#2d352d'});door('w',ri(2,4));door('e',ri(8,10));for(let y=5;y<=6;y++)for(let x=0;x<W;x++)if(cin(x,y))occ[y][x]={t:'water',cv:0};F.push(`<rect x="0" y="${5*C}" width="${W*C}" height="${2*C}" fill="#3d5a44"/><rect x="0" y="${5*C}" width="${W*C}" height="${2*C}" fill="none" stroke="#9ad0a0" stroke-width="2" stroke-dasharray="6 10" opacity=".5"/>`);for(let i=0;i<5;i++)put('barrel',1,1,{wall:'any'});for(let i=0;i<4;i++)put('crate',1,1,{wall:'any'});for(let i=0;i<5;i++)put('rubble',1,1,{});for(let i=0;i<3;i++)put('post',1,1,{wall:'any'});perim(7);dust(8,'#bd9')},
 caverna(){const v=ri(0,3),ph=[rn()*6,rn()*6,rn()*6];let p=[],w=20,h=15;
  if(v===1){w=26;h=12;const top=[],bot=[],ph2=rn()*6;for(let x=1;x<=25;x++){const c=6+Math.sin(x*.45+ph2)*2.6+Math.sin(x*.9)*.8,hw=2.4+hs(x,1,9)*1.4;top.push([x,c-hw]);bot.push([x,c+hw])}p=top.concat(bot.reverse())}
  else{const n=48;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=1+.18*Math.sin(a*3+ph[0])+.14*Math.sin(a*5+ph[1])+.08*Math.sin(a*7+ph[2]);p.push([10+Math.cos(a)*8.6*r*.98,7.5+Math.sin(a)*6.1*r*.98])}}
@@ -315,7 +343,19 @@ function crit(){const k=CUR,A=[];const path=(y0)=>{let d=`M${-30} ${y0}`;for(let
  if(k==='nave'&&NF===0)for(let i=0;i<2;i++)A.push(bird(i));
  return A.join('')}
 let CUR='',NF=0;
-let LS=0;function build(id,f,sd){sd=(sd>>>0)||1;if(ST&&CUR===id&&NF===(f||0)&&LS===sd)return{W,H};CUR=id;NF=f||0;LS=sd;VB=null;seed=sd;SD=seed%997;GEN[id](NF);ST=null;return{W,H}}
+let LS=0;function build(id,f,sd){sd=(sd>>>0)||1;if(ST&&CUR===id&&NF===(f||0)&&LS===sd)return{W,H};CUR=id;NF=f||0;LS=sd;VB=null;seed=sd;SD=seed%997;GEN[id](NF);repair();ST=null;return{W,H}}
+/* niente zone chiuse: se degli oggetti isolano una parte della stanza, si tolgono i più piccoli che bloccano il passaggio */
+function repair(){const KEEP={water:1,stairs:1,part:1,ruin:1,merlon:1,bars:1,pillar:1,hatch:1,mast:1,fire:1};const free=(x,y)=>cin(x,y)&&!(occ[y][x]&&occ[y][x].t!=='water');
+ const starts=()=>{const L=[];for(const dr of DR)for(let j=0;j<dr.h;j++)for(let i=0;i<dr.w;i++){const x=dr.x+i+(dr.s==='w'?1:dr.s==='e'?-1:0),y=dr.y+j+(dr.s==='n'?1:dr.s==='s'?-1:0);if(free(x,y))L.push([x,y])}
+  const st=O.find(o=>o.t==='stairs');if(st)for(let j=st.y-1;j<=st.y+st.h;j++)for(let i=st.x-1;i<=st.x+st.w;i++)if(free(i,j))L.push([i,j]);
+  if(!L.length){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(free(x,y))return[[x,y]]}return L};
+ const N4=[[1,0],[-1,0],[0,1],[0,-1]];
+ for(let it=0;it<60;it++){const seen=new Set(),q=starts();q.forEach(a=>seen.add(a[0]+','+a[1]));let h=0;while(h<q.length){const[x,y]=q[h++];for(const[dx,dy]of N4){const a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&free(a,b)){seen.add(k);q.push([a,b])}}}
+  const U=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(free(x,y)&&!seen.has(x+','+y))U.push([x,y]);if(!U.length)return;
+  const cand=new Map();for(const[x,y]of U)for(const[dx,dy]of N4){const a=x+dx,b=y+dy;if(a<0||b<0||a>=W||b>=H)continue;const o=occ[b][a];if(!o||KEEP[o.t]||SP[o.t].bl===0)continue;let bridge=0;for(const[ex,ey]of N4){const c=a+ex,d=b+ey;if(seen.has(c+','+d))bridge=1}const sc=(bridge?0:100)+o.w*o.h;if(!cand.has(o)||cand.get(o)>sc)cand.set(o,sc)}
+  if(!cand.size)return;let best=null,bs=1e9;cand.forEach((v,o)=>{if(v<bs){bs=v;best=o}});
+  for(let j=best.y;j<best.y+best.h;j++)for(let i=best.x;i<best.x+best.w;i++)if(occ[j]&&occ[j][i]===best)occ[j][i]=null;
+  if(best.ch)best.ch.forEach(c=>{if(rsv[c[1]]&&!occ[c[1]][c[0]])rsv[c[1]][c[0]]=0});O.splice(O.indexOf(best),1)}}
 function stat(){if(ST)return ST;const m=C;let g=`<rect x="${-m}" y="${-m}" width="${(W+2)*C}" height="${(H+2)*C}" fill="${cfg.out}"/>`;
  if(FX[0]==='SEA')g+=seaS();g+=floorS()+F.join('')+gridS();
  g+=`<g opacity=".9">${O.filter(o=>SP[o.t].bl===0&&SP[o.t].k!=='stairs'&&SP[o.t].k!=='camp').map(objS).join('')}</g>`;g+=O.filter(o=>SP[o.t].k==='stairs').map(objS).join('');
@@ -366,7 +406,7 @@ function heroIc(c){c=String(c||'').toLowerCase();return/guerrier|barbar|cavalier
 function look(n){n=String(n||'').toLowerCase();return/lup|cane|segugi|iena/.test(n)?{k:'wolf',c:'#D85A30'}:/orso/.test(n)?{k:'bear',c:'#8a4a2a'}:/schelet|zombi|non mort|spettr|lich|fantasm|mummi|scheletr/.test(n)?{k:'skull',c:'#6a6a78'}:/ragn|aracn/.test(n)?{k:'spider',c:'#4a3a5a'}:{k:'dot',c:'#A32D2D'}}
 function coin(k,c,L,px){px=px||28;return `<svg width="${px}" height="${px}" viewBox="-14 -14 28 28" style="flex:none"><circle r="12" fill="${c}" stroke="#fff" stroke-width="2"/><g transform="scale(1.1)">${glyph(k,c,L)}</g></svg>`}
 function stairAt(x,y){const o=O.find(b=>b.t==='stairs'&&x>=b.x-1&&x<=b.x+b.w&&y>=b.y-1&&y<=b.y+b.h);return o?o.u||null:null}
-return{ovS,pcost,reach,PAL,heroIc,look,coin,places:PLACES,build,html,place,attach,css,cover,dist,pname,pawnsS,blocked,stairAt,stairPos,size:()=>({W,H})}
+return{ovS,pcost,reach,PAL,heroIc,look,coin,places:PLACES,build,html,place,attach,css,cover,dist,pname,pawnsS,blocked,stairAt,stairPos,size:()=>({W,H}),dbg:()=>({O,occ,IN,DR,W,H,SP})}
 })();
 </script>
 <title>Scheda Giocatori Cronache di Gloria</title>
@@ -2290,7 +2330,7 @@ function act(a,el,ev){
   case "begin":if(!S.pr||!S.pc){toast("Scegli razza e classe.");vib([20,40,20]);break}
     S.race=S.pr;S.cls=S.pc;S.blank=false;S.slots={};S.ira=0;S.isp=false;S.tab="eroe";delete S.pr;delete S.pc;applyKit(S);fixEquip();save();render();$("#view").scrollTop=0;try{fxPulse("forge")}catch(_e){}toast("Personaggio creato.");break;
   case "pv":pvSheet();break;
-  case "pvd":setPV(pvNow()+num(d.d));vib(8);break;
+  case "pvd":setPV(pvNow()+num(d.d));vib(8);try{scnRender()}catch(e){}break;
   case "rest":rest(d.t);break;
   case "dcd":if(LR){LR.dc=(LR.dc==null?(LR.kind==="hit"?10:9):LR.dc)+num(d.d);if(LR.kind==="hit")S.tdc=LR.dc;renderRoll();save()}break;
   case "dcset":if(LR){LR.dc=num(d.v);renderRoll()}break;
@@ -2309,6 +2349,8 @@ function act(a,el,ev){
   case "scnhide":window.__scnHide=1;scnRender();break;
   case "scnshow":window.__scnHide=0;scnRender();break;
   case "scninit":scnIni();break;
+  case "scninitp":scnIniP();break;
+  case "scninitpok":scnIniPok();break;
   case "scnatk":scnAtk();break;
   case "scnw":{const w=weapons().find(x=>x.i===i);closeSheet();if(w)scnGate(scnW(w));break}
   case "scnmt":scnMtTap(String(d.id||""));break;
@@ -2461,7 +2503,7 @@ const myId=()=>S.cloud&&S.cloud.id;
 const isMine=()=>btOn()&&S.bt.cur===myId();
 const mvKey=()=>btOn()?bk()+xph():"";
 const mvUsed=()=>Math.max(S.mv&&S.mv.key===mvKey()?S.mv.used:0,(()=>{const b=S.bt;return b&&b.map&&isMine()&&!xph()&&b.map.mvr===b.round&&b.map.mvc===myId()?((b.map.mvu||{})[myId()]||0):0})());
-const mvBlock=()=>btOn()&&isMine()&&S.act&&S.act.key===actKey()&&S.act.atk?"Hai già attaccato: il movimento di questo turno è finito.":S.cond&&S.cond.Afferrato?"Afferrato: non ti muovi finché non ti liberi.":S.cond&&S.cond.Atterrato?"Atterrato: il Movimento serve per rialzarti.":"";
+const mvBlock=()=>window.__TAV!==0?(S.cond&&S.cond.Afferrato?"Afferrato: non ti muovi finché non ti liberi.":""):btOn()&&isMine()&&S.act&&S.act.key===actKey()&&S.act.atk?"Hai già attaccato: il movimento di questo turno è finito.":S.cond&&S.cond.Afferrato?"Afferrato: non ti muovi finché non ti liberi.":S.cond&&S.cond.Atterrato?"Atterrato: il Movimento serve per rialzarti.":"";
 const mvLeft=()=>(!isMine()||mvBlock())?0:Math.max(0,C.vel*(mvRun()?2:1)-mvUsed());
 const mvSpend=n=>{S.mv={key:mvKey(),used:mvUsed()+n,run:mvRun()}};
 const cbPut=o=>{S.cb=Object.assign({id:Date.now()},o);save()};
@@ -2482,10 +2524,10 @@ function askRun(q){try{if(btOn()&&(isMine()||q.k==="opp")){try{fxMsg(q.k==="opp"
   if(q.k==="arma"){toast("Dal tavolo: cambia arma.");scnSwap();return}
   if(q.k==="obj"){toast("Dal tavolo: usa un oggetto.");scnObj();return}
   if(q.k==="mag"){if(!actOk("atk"))return;toast("Dal tavolo: scegli l'incantesimo.");window.__scnHide=1;go("mag");scnRender();return}}catch(e){}}
-function scnInRange(){try{const b=S.bt;if(!btOn()||!isMine()||actDone()||!b.map||!window.CDGMAP)return "";CDGMAP.build(b.map.id,b.map.f,b.map.seed);const L=mpPl(),me=L.find(p=>p.key===myId());if(!me||me.x==null)return "";
+function scnInRange(){if(window.__TAV!==0)return "";try{const b=S.bt;if(!btOn()||!isMine()||actDone()||!b.map||!window.CDGMAP)return "";CDGMAP.build(b.map.id,b.map.f,b.map.seed);const L=mpPl(),me=L.find(p=>p.key===myId());if(!me||me.x==null)return "";
   const reach=Math.max(1,...weapons().map(w=>w.kind==="d"?(w.range||0):1));const n=L.filter(p=>!p.pl&&p.x!=null).map(p=>({p,d:CDGMAP.dist(me,p)})).filter(z=>z.d<=reach&&CDGMAP.cover(me,z.p)[0]<2).sort((x,y)=>x.d-y.d);
   if(!n.length)return "";return `<div style="margin-bottom:8px;padding:10px 12px;border-radius:12px;background:var(--gold,#d9a92a);color:#1a1408;font-weight:700">${n.map(z=>esc(z.p.n)+" ("+(z.d<=1?"a contatto":z.d+" m")+")").join(", ")} a portata: tocca «Attacca».</div>`}catch(e){return ""}}
-function scnGate(g){GATE=g;if(window.__askTg&&window.__askK!==bk())window.__askTg=null;if(window.__askTg&&!g.tg&&!g.multi){const q=window.__askTg;window.__askTg=null;const t=q.k==="p"?((S.bt&&S.bt.pl)||[]).map(x=>({id:x.cid,n:x.n,rp:x.rp||0})).find(x=>x.id===q.id):((S.bt&&S.bt.en)||[]).find(x=>String(x.id)===String(q.id));if(t){const rp=Math.max(t.rp||0,mpCovP(q.k,t)||0);if(rp<2)g.tg={k:q.k,id:t.id,n:t.n,rp}}}const en=[...((S.bt&&S.bt.en)||[]).map(x=>({k:"e",id:x.id,n:x.n,rp:x.rp||0,dn:x.dn,dx:x.dx,ep:x.ep})),...((S.bt&&S.bt.pl)||[]).filter(x=>x.cid!==myId()).map(x=>({k:"p",id:x.cid,n:x.n,rp:x.rp||0}))];
+function scnGate(g){GATE=g;if(window.__TAV!==0){g.d=g.d||1;scnGo(0);return}if(window.__askTg&&window.__askK!==bk())window.__askTg=null;if(window.__askTg&&!g.tg&&!g.multi){const q=window.__askTg;window.__askTg=null;const t=q.k==="p"?((S.bt&&S.bt.pl)||[]).map(x=>({id:x.cid,n:x.n,rp:x.rp||0})).find(x=>x.id===q.id):((S.bt&&S.bt.en)||[]).find(x=>String(x.id)===String(q.id));if(t){const rp=Math.max(t.rp||0,mpCovP(q.k,t)||0);if(rp<2)g.tg={k:q.k,id:t.id,n:t.n,rp}}}const en=[...((S.bt&&S.bt.en)||[]).map(x=>({k:"e",id:x.id,n:x.n,rp:x.rp||0,dn:x.dn,dx:x.dx,ep:x.ep})),...((S.bt&&S.bt.pl)||[]).filter(x=>x.cid!==myId()).map(x=>({k:"p",id:x.cid,n:x.n,rp:x.rp||0}))];
   if(g.tg||!en.length){if(g.tg&&window.__askOpp&&g.mode==="m"){window.__askOpp=0;scnCheck(1);return}window.__askOpp=0;if(!(g.tg&&mpAuto()))scnDist();return}
   if(g.multi){g.sel=[];scnMtShow(en);return}
   showSheet(`<h2 style="text-align:center">${esc(g.name)}</h2><p class="sm mut" style="text-align:center">Chi vuoi colpire?</p>
@@ -2533,7 +2575,7 @@ function scnMov(){const left=mvLeft();if(left<=0){toast(mvBlock()||"Non hai più
 function scnMv(n){const left=mvLeft();if(n<1){toast("Scrivi quanti metri.");return}if(n>left){toast("Hai solo "+left+" m di Movimento.");return}
   closeSheet();mvSpend(n);cbPut({k:"mov",m:n,tn:""});render(1);toast("Ti muovi di "+n+" m.")}
 const actKey=()=>btOn()?bk()+xph():(S.lamaB=0,"");
-const actDone=()=>actUsed()>=actCap()?((S.act&&S.act.w)||"azione"):"";
+const actDone=()=>window.__TAV!==0?"":actUsed()>=actCap()?((S.act&&S.act.w)||"azione"):"";
 function bk(){return (S.bt.bid||0)+"/"+(S.bt.round||1)+"|"+S.bt.cur}
 function xph(){return S.xt&&S.xt.key===bk()&&S.xt.ph>0?"#"+S.xt.ph:""}
 function xtObj(){if(!(S.xt&&S.xt.key===bk()))S.xt={key:bk(),ph:0,rem:0,br:0};return S.xt}
@@ -2544,7 +2586,7 @@ function xtNext(){if(!xtPend())return false;const x=xtObj();if(x.rem>0)x.rem--;e
 function actCap(){return 1+((S.act&&S.act.key===actKey()&&S.act.bn)||0)}
 function actUsed(){return S.act&&S.act.key===actKey()?(S.act.n==null?1:S.act.n):0}
 function mvRun(){return S.mv&&S.mv.key===mvKey()&&S.mv.run?1:0}
-function actOk(k){if(!btOn()||!isMine())return true;if(k==="atk"&&S.act&&S.act.key===actKey()&&S.act.run){toast("Hai corso: in questo turno non puoi attaccare né lanciare incantesimi.");return false}const a=actDone();if(!a)return true;toast("Hai già usato la tua azione in questo turno ("+a+"). Puoi ancora muoverti o passare il turno.");return false}
+function actOk(k){if(window.__TAV!==0)return true;if(!btOn()||!isMine())return true;if(k==="atk"&&S.act&&S.act.key===actKey()&&S.act.run){toast("Hai corso: in questo turno non puoi attaccare né lanciare incantesimi.");return false}const a=actDone();if(!a)return true;toast("Hai già usato la tua azione in questo turno ("+a+"). Puoi ancora muoverti o passare il turno.");return false}
 function actCur(){if(!(S.act&&S.act.key===actKey()))S.act={key:actKey(),n:0,bn:0};return S.act}
 function actTake(w){if(!(btOn()&&isMine()))return;const a=actCur(),t=Date.now();if(a.ts&&t-a.ts<2500)return;a.ts=t;a.n=(a.n||0)+1;a.w=w;if(w==="attacco"||w==="incantesimo")a.atk=1;save()}
 function actBonus(n){if(!(btOn()&&isMine()))return;const a=actCur();a.bn=(a.bn||0)+n;save();toast("Azione extra: in questo turno puoi fare un'altra azione.")}
@@ -2559,16 +2601,18 @@ function scnSwap(){
   showSheet(`<h2 style="text-align:center">Cambia arma</h2><p class="sm mut" style="text-align:center">Cambiare arma costa la tua azione: in questo turno non attacchi più.</p>${L.map(o=>`<button class="btn" style="width:100%;margin-top:8px" data-act="scnsw" data-i="${o.i}">${esc(o.e.name||o.it.name)}<span class="xs"> · ${esc(o.it.dmg||"")}${TWOH(o.it)?" · due mani":""}</span></button>`).join("")}<button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
 function scnSw(i){const e=S.inv[i];if(!e||!isMine()||actDone())return;const nm=e.name||itm(e).name;closeSheet();takeHand(i,true);actTake(nm);cbPut({k:"swap",w:nm});render(1)}
 function scnPass(){if(xtNext())return;cbPut({k:"pass"});toast("Hai passato il turno: il Master lo vede.");vib(12);render(1)}
+function scnIniP(){if(!iniAsk())return;const mod=C.ib.init||0;showSheet(`<h2 style="text-align:center">Dado fisico</h2><p class="sm mut" style="text-align:center">Tira il tuo d20 e scrivi il numero uscito${mod?` (poi aggiungo ${sgn(mod)} degli oggetti)`:""}.</p><label class="f" style="margin-top:10px">Numero sul dado<input id="scniv" type="number" inputmode="numeric" min="1" max="20" placeholder="1 – 20"></label><button class="btn" style="width:100%;margin-top:10px;min-height:50px" data-act="scninitpok">Conferma</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function scnIniPok(){if(!iniAsk())return;const n=Math.round(+(($("#scniv")||{}).value));if(!(n>=1&&n<=20)){toast("Scrivi un numero da 1 a 20.");return}const mod=C.ib.init||0;closeSheet();cbPut({k:"ini",v:n+mod,t:S.ini.t});toast("Iniziativa "+(n+mod)+": il Master la vede.");render(1)}
 function scnIni(){if(!iniAsk())return;if(S.cb&&S.cb.k==="ini"&&S.cb.t===S.ini.t)return;const mod=C.ib.init||0;
   doRoll({title:"Iniziativa",init:1,mod,kind:"prova",dc:null,sub:mod?"oggetti "+sgn(mod):""});
   cbPut({k:"ini",v:LR.r+mod,t:S.ini.t});render(1)}
 function scnHtml(){
   const b=btOn()?S.bt:null,mine=isMine();
-  const top=`<div class="scth"><div><div class="scte">${b?"Scontro · round "+(b.round||1):"Prima dello scontro"}</div><div class="sctt" style="display:flex;align-items:center;gap:6px">${mpCoin()}${esc(S.name||"")}</div></div><button class="btn sec sm" data-act="scnhide">Torna alla scheda</button></div>`;
+  const top=`<div class="scth"><div><div class="scte">${b?"Scontro · round "+(b.round||1):"Prima dello scontro"}</div><div class="sctt" style="display:flex;align-items:center;gap:6px">${mpCoin()}${esc(S.name||"")}</div></div><div style="display:flex;gap:6px"><button class="btn sm" data-fxsim>Dadi</button><button class="btn sec sm" data-act="scnhide">Torna alla scheda</button></div></div>`;
   const chips=[...cnList().map(k=>`<span class="cnc"><b>${k}</b></span>`),...fxList().map(n=>`<span class="cnc" style="background:var(--brass)"><b>${esc(n)}</b>${S.fx[n].t>0?` <em>${S.fx[n].t} t</em>`:""}</span>`)].join("");
-  const stat=`<section class="card"><div class="grid g3"><div class="stat"><span class="l">Punti Vita</span><span class="v num">${pvNow()}/${C.pvMax}</span></div><div class="stat"><span class="l">DC</span><span class="v num">${C.prot}</span></div><div class="stat"><span class="l">Velocità</span><span class="v num">${C.vel}</span></div></div>${chips?`<div class="cnbar" style="margin-top:10px">${chips}</div>`:""}</section>`;
+  const stat=`<section class="card"><div class="grid g3"><div class="stat"><span class="l">Punti Vita</span><span class="v num">${pvNow()}/${C.pvMax}</span></div><div class="stat"><span class="l">DC</span><span class="v num">${C.prot}</span></div><div class="stat"><span class="l">Velocità</span><span class="v num">${C.vel}</span></div></div>${chips?`<div class="cnbar" style="margin-top:10px">${chips}</div>`:""}<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">${[-5,-1,1,5].map(d=>`<button class="btn sec" data-act="pvd" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)} PV</button>`).join("")}</div><button class="btn" style="width:100%;margin-top:8px;min-height:50px" data-fxsim>Dadi · tira quello che vuoi</button></section>`;
   if(!b){const done=S.cb&&S.cb.k==="ini"&&S.cb.t===S.ini.t;
-    return top+`<div class="scb">${stat}<section class="card"><h2>Tira l'iniziativa</h2><p class="sm">Il Master sta per iniziare lo scontro. Tira il d20: il risultato arriva da solo al Master.</p>${done?`<div class="note" style="text-align:center"><b style="font-size:34px">${S.cb.v}</b><div class="sm">La tua iniziativa. Aspetta che il Master inizi lo scontro.</div></div>`:`<button class="btn" style="width:100%;min-height:54px;font-size:17px" data-act="scninit">Tira l'iniziativa · d20${C.ib.init?sgn(C.ib.init):""}</button>`}</section></div>`}
+    return top+`<div class="scb">${stat}<section class="card"><h2>Tira l'iniziativa</h2><p class="sm">Il Master sta per iniziare lo scontro. Tira il d20: il risultato arriva da solo al Master.</p>${done?`<div class="note" style="text-align:center"><b style="font-size:34px">${S.cb.v}</b><div class="sm">La tua iniziativa. Aspetta che il Master inizi lo scontro.</div></div>`:`<button class="btn" style="width:100%;min-height:54px;font-size:17px" data-act="scninit">Tira l'iniziativa · d20${C.ib.init?sgn(C.ib.init):""}</button><button class="btn sec" style="width:100%;margin-top:8px;min-height:48px" data-act="scninitp">Ho tirato un dado fisico</button>`}</section></div>`}
   const ord=b.ord&&b.ord.length?b.ord:[...(b.pl||[]).map(x=>({key:x.cid,k:"p",n:x.n})),...(b.en||[]).map(x=>({key:"e"+x.id,k:"e",n:x.n}))];
   const list=ord.map(x=>{const cur=x.key===b.cur,me=x.key===myId();return `<div class="sco ${cur?"cur":""}"><span>${cur?"▶ ":""}<b>${esc(x.n)}${me?" (tu)":""}</b></span><span class="xs mut">${x.k==="e"?"nemico":"eroe"}</span></div>`}).join("");
   const left=mvLeft(),blk=mvBlock();
@@ -2629,7 +2673,7 @@ function cloudApplyM(me,p){const ts=+String(p.updated).slice(1);if(!(ts>(+me.clo
   const __oc=Object.assign({},me.cond||{}),__ob=me.bt&&me.bt.cur,__pb=me.bt;
   const __note=()=>{try{{const on=!!(me.bt&&me.bt.on);if(window.__bon&&!on&&me===S){xReset(1);save()}window.__bon=on}if(me!==S)return;Object.keys(me.cond||{}).forEach(k=>{if(me.cond[k]&&!__oc[k]&&me.cond[k].by==="Master")toast("Condizione: "+k+", messo dal Master.")});
     if(me.bt&&me.bt.on&&me.bt.cur===(me.cloud&&me.cloud.id)&&__ob!==me.bt.cur){toast("È il tuo turno.");vib([40,60,40])}}catch(e){}};
-  if(d.q){if(d.cond!==undefined)me.cond=d.cond||{};if(d.bt!==undefined){me.bt=d.bt;cxNotify(me)}if(d.ini!==undefined)me.ini=d.ini;if(d.ask&&d.ask.t>(me.askT||0)){me.askT=d.ask.t;if(me===S&&Date.now()-d.ask.t<120000){const q=d.ask;setTimeout(()=>askRun(q),400)}}if(d.res!==undefined)me.res=d.res;if(d.pvNow!==undefined){const __dl=(me===S&&typeof me.pvNow==="number")?me.pvNow-d.pvNow:0;me.pvNow=d.pvNow;if(me===S&&d.pvNow<=0&&rinasc())me.pvNow=1;if(__dl)setTimeout(()=>fxHurt(__dl),0)}if(d.fx!==undefined)me.fx=d.fx||{};if(d.rch&&d.rch.t>(me.rchT||0)){me.rchT=d.rch.t;(me.inv||[]).forEach(e=>{if(e.id===d.rch.id){const x=xInfo(itm(e));if(x&&x.ch)e.ch=x.ch}})}if(d.mx&&d.mx.length){(d.mx||[]).forEach(o=>{if(o.t>(me.mxT||0)){const e=(me.inv||[]).find(x=>x.id===o.id&&(MXI[x.id]==="pg"||!x.note));if(e){if(MXI[e.id]==="pg"){(e.pg=e.pg||[]).push({t:o.text,d:calOk(me.date)?calTxt(me.date):""});delete e.mqw;if(me===S){toast("Il tomo ha mostrato una nuova pagina.");try{fxPulse(itm(e));vib([40,40,80])}catch(_e){}}}else{e.note=o.text;delete e.mqw;if(me===S)toast("Il Master ha deciso cosa fa «"+(itm(e).name||"l'oggetto")+"».")}}me.mxT=Math.max(me.mxT||0,o.t)}})}if(d.gv&&d.gv.length){d.gv.forEach(o=>{if(o.t>(me.gvT||0)){me.inv=me.inv||[];const ex=me.inv.find(x=>x.id===o.id&&!(ITEMS[o.id]&&ITEMS[o.id].uniq));const rec=Object.assign({id:o.id,qty:o.qty||1},o.note?{note:o.note}:{},o.pw?{pw:o.pw}:{});if(ex&&!o.note&&!o.pw)ex.qty=(ex.qty||1)+(o.qty||1);else me.inv.push(rec);me.gvT=Math.max(me.gvT||0,o.t);if(me===S)toast("Il Master ti ha dato: "+((ITEMS[o.id]||{}).name||o.id))}})}if(d.mw&&d.mw.t>(me.mwT||0)){me.mwT=d.mw.t;me.mw=d.mw.k;if(me===S){try{toast(d.mw.k?"Il Master mostra la mappa del mondo.":"La mappa torna com'era prima.")}catch(_e){}setTimeout(()=>{if(window.mwShow)mwShow(d.mw.k)},400)}}if(d.dt&&d.dt.t>(me.dtT||0)){me.dtT=d.dt.t;me.date={d:d.dt.d,m:d.dt.m}}me.cloud.mAt=ts;
+  if(d.q){if(d.cond!==undefined)me.cond=d.cond||{};if(d.bt!==undefined){me.bt=d.bt;cxNotify(me)}if(d.ini!==undefined){me.ini=d.ini;try{if(d.ini&&d.ini.t&&me===S&&me.iniN!==d.ini.t&&Date.now()-d.ini.t<600000){me.iniN=d.ini.t;window.__scnHide=0;setTimeout(()=>{try{vib([60,40,60,40,90]);fxMsg("Tira l'iniziativa!","#ffd978",30);toast("Il Master chiede l'iniziativa: tira il dado digitale o inserisci quello fisico.");scnRender()}catch(e){}},300)}}catch(e){}}if(d.ask&&d.ask.t>(me.askT||0)){me.askT=d.ask.t;if(me===S&&Date.now()-d.ask.t<120000){const q=d.ask;setTimeout(()=>askRun(q),400)}}if(d.res!==undefined)me.res=d.res;if(d.pvNow!==undefined){const __dl=(me===S&&typeof me.pvNow==="number")?me.pvNow-d.pvNow:0;me.pvNow=d.pvNow;if(me===S&&d.pvNow<=0&&rinasc())me.pvNow=1;if(__dl)setTimeout(()=>fxHurt(__dl),0)}if(d.fx!==undefined)me.fx=d.fx||{};if(d.rch&&d.rch.t>(me.rchT||0)){me.rchT=d.rch.t;(me.inv||[]).forEach(e=>{if(e.id===d.rch.id){const x=xInfo(itm(e));if(x&&x.ch)e.ch=x.ch}})}if(d.mx&&d.mx.length){(d.mx||[]).forEach(o=>{if(o.t>(me.mxT||0)){const e=(me.inv||[]).find(x=>x.id===o.id&&(MXI[x.id]==="pg"||!x.note));if(e){if(MXI[e.id]==="pg"){(e.pg=e.pg||[]).push({t:o.text,d:calOk(me.date)?calTxt(me.date):""});delete e.mqw;if(me===S){toast("Il tomo ha mostrato una nuova pagina.");try{fxPulse(itm(e));vib([40,40,80])}catch(_e){}}}else{e.note=o.text;delete e.mqw;if(me===S)toast("Il Master ha deciso cosa fa «"+(itm(e).name||"l'oggetto")+"».")}}me.mxT=Math.max(me.mxT||0,o.t)}})}if(d.gv&&d.gv.length){d.gv.forEach(o=>{if(o.t>(me.gvT||0)){me.inv=me.inv||[];const ex=me.inv.find(x=>x.id===o.id&&!(ITEMS[o.id]&&ITEMS[o.id].uniq));const rec=Object.assign({id:o.id,qty:o.qty||1},o.note?{note:o.note}:{},o.pw?{pw:o.pw}:{});if(ex&&!o.note&&!o.pw)ex.qty=(ex.qty||1)+(o.qty||1);else me.inv.push(rec);me.gvT=Math.max(me.gvT||0,o.t);if(me===S)toast("Il Master ti ha dato: "+((ITEMS[o.id]||{}).name||o.id))}})}if(d.mw&&d.mw.t>(me.mwT||0)){me.mwT=d.mw.t;me.mw=d.mw.k;if(me===S){try{toast(d.mw.k?"Il Master mostra la mappa del mondo.":"La mappa torna com'era prima.")}catch(_e){}setTimeout(()=>{if(window.mwShow)mwShow(d.mw.k)},400)}}if(d.dt&&d.dt.t>(me.dtT||0)){me.dtT=d.dt.t;me.date={d:d.dt.d,m:d.dt.m}}me.cloud.mAt=ts;
     if(me===S){fxTurn(__pb);save();C=calc();render(1);__note()}
     else{try{localStorage.setItem("cdg-char-"+ROSTER.ids.find(x=>{const c=readChar(x);return c&&c.cloud&&c.cloud.id===me.cloud.id}),JSON.stringify(me))}catch(e){}}
     return true}
