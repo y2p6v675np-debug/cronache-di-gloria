@@ -1972,7 +1972,7 @@ function tabEroe0(){
   const w=C.warns.map(x=>`<div class="note bad">${esc(x)}</div>`).join("");
   return `<section class="card prof"><button class="ph" data-photo aria-label="${S.photo?"Cambia la foto":"Carica una foto"}">${S.photo?`<img src="${S.photo}" alt="">`:window.pimg&&pimg(S.race)?pimg(S.race).replace('class="pimg"','class="pdef"'):`<span><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Foto</span>`}</button>
   <div class="pi"><div class="pn">${esc(S.name||"Senza nome")}</div><div class="ps">${esc(S.race)} · ${esc(S.cls)}</div><div class="ps">Livello ${C.lvl} · ${C.pvMax} PV</div>${S.start?`<div class="ps">Parte da ${esc(S.start)}</div>`:""}<button class="ghost sm" data-pt="open">Aggiorna il ritratto</button><button class="ghost sm" data-paste>Incolla immagine</button></div>
-  <input type="file" id="photoin" accept="image/*" hidden></section>${w}${cloudCard()}
+  <input type="file" id="photoin" accept="image/*" hidden></section>${w}
   <section class="card"><h2>Invia al Master</h2><p class="xs mut">Manda al Master la tua scheda aggiornata (per esempio su WhatsApp). Lui la vede nella sua app; la tua scheda resta qui.</p><button class="btn" style="width:100%" data-act="tomaster">Invia la scheda al Master</button></section>
   <section class="card"><h2>Caratteristiche</h2><div class="grid g3">${stats}</div>
    <p class="xs mut" style="margin-top:10px">Tocca una caratteristica per tirare d20 + modificatore. Per riuscire il totale deve superare la DC.</p></section>
@@ -1984,7 +1984,7 @@ function tabEroe0(){
    <div class="note"><b>${esc(C.race.n)}.</b> ${esc(C.race.s)}</div></section>
   <section class="card"><h2>Prove</h2>${sk}</section>`;
 }
-function tabEroe(){const a=tabEroe0(),m='<section class="card"><h2>Prove</h2>',i=a.indexOf(m);return i<0?a+tabBatt():a.slice(0,i)+tabBatt()+a.slice(i)}
+function tabEroe(){const a=tabEroe0(),m='<section class="card"><h2>Prove</h2>',i=a.indexOf(m);return (i<0?a+tabBatt():a.slice(0,i)+tabBatt()+a.slice(i))+cloudCard()}
 /* ---------- BATTAGLIA ---------- */
 function tabLib(){
   const ws=weapons(),L=window.__lib;
