@@ -1941,7 +1941,7 @@ function renderHud(){
   if(S.blank){$("#hud").innerHTML=`<div class="hud-top">${hudL()}<i class="sp"></i>${hudR()}</div><div class="nm"><h1>${esc(S.name||"Nuova scheda")}</h1><span class="sub">da creare</span></div>`;updUndo();return}
   const m=C.pvMax,n=pvNow(),p=m?n/m*100:0;
   $("#hud").innerHTML=`<div class="hud-top">${hudL()}<i class="sp"></i>${hudR()}</div><div class="nm"><h1>${esc(S.name||"Senza nome")}</h1><span class="sub">${esc(S.race)} · ${esc(S.cls)} · Liv. ${C.lvl}</span>${calOk(S.date)?`<span class="sub" style="display:block;color:var(--gold,#c9a45c)">${calIco(S.date,16)} ${calTxt(S.date)}${calFesta(S.date)?" · "+calFesta(S.date):""}</span>`:""}</div>
-   ${scBtns()}<div class="hud-row"><button class="pvbox" data-act="pv" aria-label="Punti Vita, tocca per modificare"><div class="pvtxt"><span>Punti Vita</span><b class="num">${n} / ${m}</b></div><div class="pvbar ${p<=30?"low":""}"><i style="width:${p}%"></i></div></button>
+   <div class="hud-row"><button class="pvbox" data-act="pv" aria-label="Punti Vita, tocca per modificare"><div class="pvtxt"><span>Punti Vita</span><b class="num">${n} / ${m}</b></div><div class="pvbar ${p<=30?"low":""}"><i style="width:${p}%"></i></div></button>
    <div class="chipstat"><b class="num">${C.prot}</b><span>DC colpire</span></div><div class="chipstat"><b class="num">${C.vel}</b><span>Velocità</span></div></div>${cnBar()}`;
   try{FXR.hp(n,m)}catch(e){}
 }
@@ -1959,9 +1959,9 @@ const ICON={lib:'<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M4 20l7-2 8-8-5-
  reg:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg>'};
 const isCaster=()=>["Mago","Chierico"].includes(S.cls);
 function papOn(){return !!(S.bt&&S.bt.pap)}
-const tabsList=()=>[["eroe","Eroe"],...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["altro","Mappa del mondo"]];
-const navKey=()=>S.tab==="mappa"||S.tab==="reg"?"altro":S.tab;
-ICON.altro=ICON.mappa;
+const tabsList=()=>[["eroe","Eroe"],...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["scd","Scontro digitale"],["scc","Scontro cartaceo"],["altro","Mappa del mondo"]];
+const navKey=()=>S.tab==="mappa"||S.tab==="reg"?"altro":S.tab==="lib"?"scc":S.tab;
+ICON.altro=ICON.mappa;ICON.scd=ICON.batt;ICON.scc=ICON.batt;
 const altSeg=k=>`<div class="seg" style="margin-bottom:12px"><button data-act="tab" data-t="mappa" aria-pressed="${k==="mappa"}">Mappa</button><button data-act="tab" data-t="reg" aria-pressed="${k==="reg"}">Regole</button></div>`;
 
 /* ---------- EROE ---------- */
@@ -2281,7 +2281,7 @@ function cnToggle(k){
 const TABS={lib:tabLib,eroe:tabEroe,batt:tabBatt,mag:tabMag,zaino:tabZaino,cresc:tabCresc,mappa:()=>altSeg("mappa")+(window.mapView?mapView():""),reg:()=>altSeg("reg")+tabReg()};
 function recalc(){C=calc()}
 function renderNav(){
-  $("#nav").innerHTML=tabsList().map(([k,n])=>`<button role="tab" data-act="tab" data-t="${k}" aria-selected="${navKey()===k}">${ICON[k]}<span>${n}</span></button>`).join("");
+  $("#nav").innerHTML=tabsList().map(([k,n])=>`<button role="tab" data-act="tab" data-t="${k}" style="${(k==="scd"&&(papOn()||!scnOn()))||(k==="scc"&&!papOn())?"opacity:.5":""}" aria-selected="${navKey()===k}">${ICON[k]}<span>${n}</span></button>`).join("");
 }
 function setupView(){
   const o=(L,sel)=>`<option value="">Scegli…</option>`+L.map(r=>`<option ${r.n===sel?"selected":""}>${r.n}</option>`).join("");
@@ -2346,7 +2346,7 @@ function act(a,el,ev){
     showSheet(`<h2 style="text-align:center">Scambia arma</h2><p class="sm" style="text-align:center">In combattimento cambiare arma costa <b>1 azione</b>. Vuoi cambiare l'arma?</p><div class="grid g2"><button class="btn" data-act="swapyes">Sì</button><button class="btn sec" data-act="close">No</button></div>`);break}
   case "swapyes":{const spare=S.inv.map((e,i)=>({e,i,it:itm(e)})).filter(x=>isW(x.it)&&!x.e.hand&&!(x.it.music&&S.cls!=="Bardo"));
     showSheet(`<h2 style="text-align:center">Quale arma prendi?</h2>${spare.map(x=>`<div class="row">${x.it.img?`<img class="thumb" src="${x.it.img}" alt="">`:""}<div class="main"><div class="name">${esc(x.e.name||x.it.name)}</div><div class="xs mut">${TWOH(x.it)?"Due mani":"Una mano"} · danno ${esc(x.it.dmg||"1d6")}</div></div><div class="acts"><button class="btn sm" data-act="handtake" data-i="${x.i}">Prendi</button></div></div>`).join("")}<button class="btn sec" style="width:100%;margin-top:10px" data-act="close">Annulla</button>`);break}
-  case "tab":go(d.t);break;
+  case "tab":if(d.t==="scd"){if(!papOn()&&scnOn()){window.__scnHide=0;scnRender()}else toast("Scontro digitale: attualmente non disponibile.");break}if(d.t==="scc"){if(papOn())go("lib");else toast("Scontro cartaceo: attualmente non disponibile.");break}go(d.t);break;
   case "begin":if(!S.pr||!S.pc){toast("Scegli razza e classe.");vib([20,40,20]);break}
     S.race=S.pr;S.cls=S.pc;S.blank=false;S.slots={};S.ira=0;S.isp=false;S.tab="eroe";delete S.pr;delete S.pc;applyKit(S);fixEquip();save();render();$("#view").scrollTop=0;try{fxPulse("forge")}catch(_e){}toast("Personaggio creato.");break;
   case "pv":pvSheet();break;
@@ -2681,7 +2681,7 @@ function scnHand(){const w=weapons();return `<div class="note" style="margin-bot
 function scnLost(){const b=Object.keys(S.brk||{}),d=Object.keys(S.drp||{}),a=ammoQ();if(!b.length&&!d.length&&a===null)return "";
   return `<div class="note" style="margin-bottom:8px">${d.map(w=>`<div style="margin:4px 0"><b>${esc(w||"L'arma")}</b> è a terra. <button class="btn sm" data-act="scnpick" data-w="${esc(w)}">Raccoglila (un'azione)</button></div>`).join("")}${b.map(w=>`<div style="margin:4px 0"><b>${esc(w||"L'arma")}</b> è rotta: non si può usare. <button class="btn ghost sm" data-act="scnfix" data-w="${esc(w)}">Riparata</button></div>`).join("")}${a!==null?`<div style="margin:4px 0">Frecce: <b>${a}</b> <button class="sq" data-act="amd" data-d="-1" aria-label="Meno">−</button> <button class="sq" data-act="amd" data-d="1" aria-label="Più">+</button></div>`:""}</div>`}
 function scnRender(){const el=$("#scn"),pl=$("#scnp");if(!el||!pl)return;
-  const on=!S.blank&&scnOn();const __hk=(on?1:0)+"-"+(papOn()?1:0);if(window.__hudOn!==__hk){window.__hudOn=__hk;try{renderHud()}catch(e){}}if(on&&!window.__scnWas)window.__scnHide=0;window.__scnWas=on;
+  const on=!S.blank&&scnOn();const __hk=(on?1:0)+"-"+(papOn()?1:0);if(window.__hudOn!==__hk){window.__hudOn=__hk;try{renderHud();renderNav()}catch(e){}}if(on&&!window.__scnWas)window.__scnHide=0;window.__scnWas=on;
   const show=on&&!window.__scnHide;
   if(show){const o=el.querySelector(".scb"),st=o?o.scrollTop:0;const hh=scnHtml();if(!window.__mapdrag&&hh!==window.__scnLast){window.__scnLast=hh;el.innerHTML=hh;const n=el.querySelector(".scb");if(n)n.scrollTop=st}}
   el.classList.toggle("on",show);pl.classList.toggle("on",on&&!show);document.body.classList.toggle("scnon",show);
