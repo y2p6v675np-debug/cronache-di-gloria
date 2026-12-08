@@ -1933,7 +1933,7 @@ const calNext=dt=>{if(!calOk(dt))return dt;let d=dt.d+1,m=dt.m;if(d>30){d=1;m=m%
 /* ---------- HUD ---------- */
 const IC=(d)=>`<svg viewBox="0 0 24 24">${d}</svg>`;
 const hudL=()=>`<img class="hlogo" src="img/logo-bn-s.png" alt="Cronache di Gloria"><button class="rfbtn" data-back aria-label="Pagina precedente">${IC('<path d="M15 5l-7 7 7 7"/>')}</button><button class="rfbtn" data-undo aria-label="Annulla l'ultima modifica">${IC('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>')}</button>`;
-const hudR=()=>`${S.blank?"":`<button class="pill" data-savenow aria-label="Salva la scheda">${IC('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>')}Salva</button>`}<button class="rfbtn" data-newhdr aria-label="Nuova scheda">${IC('<path d="M12 5v14M5 12h14"/>')}</button><button class="pill" data-chars aria-label="I miei personaggi">${IC('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/>')}Personaggi</button><button class="rfbtn" data-refresh aria-label="Ricarica la pagina">${IC('<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>')}</button>`;
+const hudR=()=>`<button class="rfbtn" data-fxsim aria-label="Simulatore di dadi">${IC('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 3v18M4 7.5l8 4.5 8-4.5"/>')}</button>${S.blank?"":`<button class="pill" data-savenow aria-label="Salva la scheda">${IC('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>')}Salva</button>`}<button class="rfbtn" data-newhdr aria-label="Nuova scheda">${IC('<path d="M12 5v14M5 12h14"/>')}</button><button class="rfbtn" data-chars aria-label="I miei personaggi">${IC('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/>')}</button><button class="rfbtn" data-refresh aria-label="Ricarica la pagina">${IC('<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>')}</button>`;
 function updUndo(){const u=document.querySelector("[data-undo]"),b=document.querySelector("[data-back]");if(u)u.disabled=!HIST.length;if(b)b.disabled=!(TH.length||document.querySelector("#chars.on,#sheet.on,#pv.on,#fxroll.on,#fxsim.on"))}
 function renderHud(){
   if(S.blank){$("#hud").innerHTML=`<div class="hud-top">${hudL()}<i class="sp"></i>${hudR()}</div><div class="nm"><h1>${esc(S.name||"Nuova scheda")}</h1><span class="sub">da creare</span></div>`;updUndo();return}
@@ -1957,9 +1957,9 @@ const ICON={lib:'<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M4 20l7-2 8-8-5-
  reg:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg>'};
 const isCaster=()=>["Mago","Chierico"].includes(S.cls);
 function papOn(){return !!(S.bt&&S.bt.pap)}
-const tabsList=()=>[["eroe","Eroe"],...(papOn()?[["lib","Battaglia"]]:[]),...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["altro","Altro"]];
+const tabsList=()=>[["eroe","Eroe"],...(papOn()?[["lib","Battaglia"]]:[]),...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["altro","Mappa del mondo"]];
 const navKey=()=>S.tab==="mappa"||S.tab==="reg"?"altro":S.tab;
-ICON.altro='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
+ICON.altro=ICON.mappa;
 const altSeg=k=>`<div class="seg" style="margin-bottom:12px"><button data-act="tab" data-t="mappa" aria-pressed="${k==="mappa"}">Mappa</button><button data-act="tab" data-t="reg" aria-pressed="${k==="reg"}">Regole</button></div>`;
 
 /* ---------- EROE ---------- */
@@ -2030,7 +2030,7 @@ function tabBatt(){
     <p class="xs mut" style="margin-top:8px">Il tiro per colpire è d20 + bonus di oggetti e abilità (mai la caratteristica). Il pareggio con la DC non colpisce. Un 20 naturale colpisce sempre e fa danno doppio; un 1 naturale è un fallimento. Con 20 e con 1 il Master decide che cosa succede. Un nemico che si allontana dal corpo a corpo ti dà un'azione di opportunità: un solo tiro per colpirlo.</p></section>
    ${cls}
    <section class="card"><h2>Abilità avanzate</h2>${ab||`<div class="empty">Dal livello 3 scegli un'abilità avanzata nella scheda Crescita.</div>`}</section>
-   <section class="card"><h2>Simulatore di dadi</h2><p class="sm">Tira quanti dadi vuoi e scegli il colore dei tuoi dadi.</p><button class="btn sec" style="width:100%" data-fxsim>Apri il simulatore</button></section>`;
+   `;
 }
 /* ---------- MAGIA ---------- */
 function tabMag(){
