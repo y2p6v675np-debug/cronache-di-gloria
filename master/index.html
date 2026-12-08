@@ -132,7 +132,7 @@ async function openApp(k,tok,stP){
   msg("Apro l'area del Master…");
   let html;try{html=await decryptApp(k)}catch(e){try{sessionStorage.removeItem("cdg-mk")}catch(x){}throw Object.assign(new Error("key"),{code:e.code||"BADKEY"})}
   try{sessionStorage.setItem("cdg-mk",k)}catch(e){}
-  if(tok){try{const st=await (stP||FBX.get(tok,"master/state"));if(st&&st.data){const o=JSON.parse(st.data);for(const n in o)try{localStorage.setItem(n,o[n])}catch(e){}}}catch(e){}}
+  if(tok){try{const st=await (stP||FBX.get(tok,"master/state"));if(st&&st.data){const o=JSON.parse(st.data),pad=localStorage.getItem("cdg-padmap")==="1"||location.hash==="#pad";if(!pad)for(const n in o)try{if(n==="cdg-master-v2"){const lf=(JSON.parse(localStorage.getItem(n)||"{}").fight||[]).length,cf=(JSON.parse(o[n]||"{}").fight||[]).length;if(lf&&!cf)continue}localStorage.setItem(n,o[n])}catch(e){}}}catch(e){}}
   document.open();document.write(html);document.close()}
 async function start(){
   msg("");
