@@ -2365,7 +2365,8 @@ function act(a,el,ev){
   case "lamaf":lamaFuria();render(1);break;
   case "scnrun":scnRun();render(1);break;
   case "scnmag":if(!actOk("atk"))break;window.__scnHide=1;go("mag");scnRender();break;
-  case "scnpick":{const w=d.w;if(S.drp&&w in S.drp){delete S.drp[w];cbPut({k:"pick",w});toast("Hai raccolto: "+(w||"l'arma")+". Puoi di nuovo usarla.");save();render(1);scnRender()}break}
+  case "scnxa":{actBonus(1);render(1);try{scnRender()}catch(e){}break}
+   case "scnpick":{const w=d.w;if(btOn()&&isMine()&&actDone()){toast("Hai già usato la tua azione: raccoglierla ti costa un'azione, riprova nel prossimo turno.");break}if(S.drp&&w in S.drp){delete S.drp[w];actTake("raccogliere "+(w||"l'arma"));cbPut({k:"pick",w});toast("Hai raccolto: "+(w||"l'arma")+". Puoi di nuovo usarla.");save();render(1);scnRender()}break}
    case "scnfix":{if(S.brk)delete S.brk[d.w];save();render(1);scnRender();break}
    case "amd":{const a=ammoQ();if(a!==null){S.am=Math.max(0,a+num(d.d));save();render(1);scnRender()}break}
    case "scnrd":if(LR&&LR.btDmg&&!LR.dm){LR.dm=rollDice(LR.dmg.expr);vib(14);FXR.dmg();btDmgSend()}break;
@@ -2578,7 +2579,7 @@ function scnMov(){const left=mvLeft();if(left<=0){toast(mvBlock()||"Non hai più
 function scnMv(n){const left=mvLeft();if(n<1){toast("Scrivi quanti metri.");return}if(n>left){toast("Hai solo "+left+" m di Movimento.");return}
   closeSheet();mvSpend(n);cbPut({k:"mov",m:n,tn:""});render(1);toast("Ti muovi di "+n+" m.")}
 const actKey=()=>btOn()?bk()+xph():(S.lamaB=0,"");
-const actDone=()=>window.__TAV!==0?"":actUsed()>=actCap()?((S.act&&S.act.w)||"azione"):"";
+const actDone=()=>actUsed()>=actCap()?((S.act&&S.act.w)||"azione"):"";
 function bk(){return (S.bt.bid||0)+"/"+(S.bt.round||1)+"|"+S.bt.cur}
 function xph(){return S.xt&&S.xt.key===bk()&&S.xt.ph>0?"#"+S.xt.ph:""}
 function xtObj(){if(!(S.xt&&S.xt.key===bk()))S.xt={key:bk(),ph:0,rem:0,br:0};return S.xt}
@@ -2589,7 +2590,7 @@ function xtNext(){if(!xtPend())return false;const x=xtObj();if(x.rem>0)x.rem--;e
 function actCap(){return 1+((S.act&&S.act.key===actKey()&&S.act.bn)||0)}
 function actUsed(){return S.act&&S.act.key===actKey()?(S.act.n==null?1:S.act.n):0}
 function mvRun(){return S.mv&&S.mv.key===mvKey()&&S.mv.run?1:0}
-function actOk(k){if(window.__TAV!==0)return true;if(!btOn()||!isMine())return true;if(k==="atk"&&S.act&&S.act.key===actKey()&&S.act.run){toast("Hai corso: in questo turno non puoi attaccare né lanciare incantesimi.");return false}const a=actDone();if(!a)return true;toast("Hai già usato la tua azione in questo turno ("+a+"). Puoi ancora muoverti o passare il turno.");return false}
+function actOk(k){if(!btOn()||!isMine())return true;if(k==="atk"&&S.act&&S.act.key===actKey()&&S.act.run){toast("Hai corso: in questo turno non puoi attaccare né lanciare incantesimi.");return false}const a=actDone();if(!a)return true;toast("Hai già usato la tua azione in questo turno ("+a+"). Puoi ancora muoverti o passare il turno.");return false}
 function actCur(){if(!(S.act&&S.act.key===actKey()))S.act={key:actKey(),n:0,bn:0};return S.act}
 function actTake(w){if(!(btOn()&&isMine()))return;const a=actCur(),t=Date.now();if(a.ts&&t-a.ts<2500)return;a.ts=t;a.n=(a.n||0)+1;a.w=w;if(w==="attacco"||w==="incantesimo")a.atk=1;save()}
 function actBonus(n){if(!(btOn()&&isMine()))return;const a=actCur();a.bn=(a.bn||0)+n;save();toast("Azione extra: in questo turno puoi fare un'altra azione.")}
@@ -2620,7 +2621,7 @@ function scnHtml(){
   const list=ord.map(x=>{const cur=x.key===b.cur,me=x.key===myId();return `<div class="sco ${cur?"cur":""}"><span>${cur?"▶ ":""}<b>${esc(x.n)}${me?" (tu)":""}</b></span><span class="xs mut">${x.k==="e"?"nemico":"eroe"}</span></div>`}).join("");
   const left=mvLeft(),blk=mvBlock();
   const act=mine?`<div class="scme">Tocca a te</div>
-   <section class="card"><h2>Azione</h2>${lamaOk()?`<button class="btn" style="margin-bottom:8px;width:100%" data-act="lamaf">Furia delle Anime: attacco extra e +2 danni (1 volta per combattimento)</button>`:""}${scnInRange()}${scnLost()}<div class="grid g2"><button class="btn" data-act="scnatk">Attacca</button>${LR&&LR.btDmg&&!LR.dm?`<button class="btn" data-act="scnrd">Tira i danni · ${esc(LR.dmg.expr)}</button>`:""}<button class="btn" data-act="scnobj">Usa oggetto</button><button class="btn" data-act="scnswap">Cambia arma</button>${isCaster()?`<button class="btn" data-act="scnmag">Incantesimo</button>`:""}<button class="btn sec" data-act="scnpass">${xtPend()?"Fai il turno extra":"Passa il turno"}</button></div></section>`
+   <section class="card"><h2>Azione</h2>${actDone()?`<div class="note" style="margin-bottom:8px"><b>Azione usata</b> (${esc(actDone())}): in questo turno non puoi più attaccare. <button class="btn ghost sm" style="margin-top:6px" data-act="scnxa">Il Master concede un'altra azione</button></div>`:""}${lamaOk()?`<button class="btn" style="margin-bottom:8px;width:100%" data-act="lamaf">Furia delle Anime: attacco extra e +2 danni (1 volta per combattimento)</button>`:""}${scnInRange()}${scnLost()}<div class="grid g2"><button class="btn" data-act="scnatk">Attacca</button>${LR&&LR.btDmg&&!LR.dm?`<button class="btn" data-act="scnrd">Tira i danni · ${esc(LR.dmg.expr)}</button>`:""}<button class="btn" data-act="scnobj">Usa oggetto</button><button class="btn" data-act="scnswap">Cambia arma</button>${isCaster()?`<button class="btn" data-act="scnmag">Incantesimo</button>`:""}<button class="btn sec" data-act="scnpass">${xtPend()?"Fai il turno extra":"Passa il turno"}</button></div></section>`
    :`<div class="scot">Tocca a ${esc(b.who||"")}</div>`;
   return top+`<div class="scb">${cxCard()}${act}${stat}<section class="card"><h2>Ordine di turno</h2>${list||`<p class="sm mut">Nessuno in elenco.</p>`}</section></div>`}
 function mpPl(){const b=S.bt;if(!b||!b.map)return null;const me=myId(),mp=b.map.p||{},L=[];
