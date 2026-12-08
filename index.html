@@ -592,6 +592,7 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
 .nav{order:0;background:var(--sf);border-bottom:1px solid var(--line);border-top:0;padding:0!important}
 .nav>div{border-top:0!important;padding:4px 6px!important}
 .nav button{padding:5px 2px!important}
+.nav:has(button:nth-child(8)) button{font-size:10px!important;letter-spacing:-.02em}
 #app>.hud{border-bottom:0}
 body.blank .nav{display:none}
 .hud-top .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -1964,9 +1965,9 @@ const ICON={lib:'<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M4 20l7-2 8-8-5-
 const isCaster=()=>["Mago","Chierico"].includes(S.cls);
 function papGo(me){if(me!==S)return;const b=me.bt;if(!b||!b.pap||!b.go||me.papGo===b.go)return;me.papGo=b.go;if(Date.now()-(b.t||0)>6e5)return;setTimeout(()=>{try{window.__scnHide=1;scnRender();go("lib");vib([60,40,90]);toast("Lo scontro è iniziato.")}catch(e){}},400)}
 function papOn(){return !!(S.bt&&S.bt.pap)}
-const tabsList=()=>[["eroe","Scheda eroe"],...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["scd","Scontro digitale"],["scc","Scontro cartaceo"],["altro","Mappa del mondo"]];
+const tabsList=()=>[["eroe","Scheda eroe"],...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["scd","Scontro digitale"],["scc","Scontro cartaceo"],["app","Appunti"],["altro","Mappa del mondo"]];
 const navKey=()=>S.tab==="mappa"||S.tab==="reg"?"altro":S.tab==="lib"?"scc":S.tab;
-ICON.altro=ICON.mappa;ICON.scd=ICON.batt;ICON.scc=ICON.batt;
+ICON.altro=ICON.mappa;ICON.app='<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>';ICON.scd=ICON.batt;ICON.scc=ICON.batt;
 const altSeg=k=>`<div class="seg" style="margin-bottom:12px"><button data-act="tab" data-t="mappa" aria-pressed="${k==="mappa"}">Mappa</button><button data-act="tab" data-t="reg" aria-pressed="${k==="reg"}">Regole</button></div>`;
 
 /* ---------- EROE ---------- */
@@ -2207,7 +2208,6 @@ function tabCresc(){
    <div class="note">${window.pimg&&pimg(c.n)?`<div style="float:left;margin:0 10px 4px 0">${pimg(c.n)}</div>`:""}<b>${esc(c.n)}</b>: ${esc(c.d)}<br><span class="xs"><b>Abilità:</b> ${esc(c.u)}<br><b>Equipaggiamento:</b> ${esc(c.eq)}</span><div style="clear:both"></div></div></section>
   <section class="card"><h2>Livello</h2><div class="row"><div class="main"><div class="name">Livello del personaggio</div><div class="xs mut">Lo decide il Master (massimo 10). Ogni livello dà +1 Costituzione (+1 PV).</div></div><div class="stepper"><button class="sq" data-act="lvl" data-d="-1" ${C.lvl<=1?"disabled":""}>−</button><b class="num">${C.lvl}</b><button class="sq" data-act="lvl" data-d="1" ${C.lvl>=10?"disabled":""}>+</button></div></div></section>
   <section class="card"><h2>Scelte di avanzamento</h2>${slots.length?sl:`<div class="empty">La prima scelta arriva al livello 3, poi ai livelli 5, 7 e 9: +3 punti caratteristica oppure un'abilità avanzata.</div>`}</section>
-  <section class="card"><h2>Appunti</h2><textarea id="notes" placeholder="Storia, alleati, obiettivi…">${esc(S.notes||"")}</textarea></section>
   <section class="card"><button class="btn" style="width:100%" data-chars>I miei personaggi</button><p class="xs mut" style="margin-top:8px">Qui trovi tutte le tue schede e puoi crearne una nuova.</p></section>`;
 }
 /* ---------- REGOLE ---------- */
@@ -2283,7 +2283,7 @@ function cnToggle(k){
   save();render(1);if(document.querySelector("#sheet.on"))cnSheet()}
 
 /* ---------- render e eventi ---------- */
-const TABS={lib:tabLib,eroe:tabEroe,batt:tabBatt,mag:tabMag,zaino:tabZaino,cresc:tabCresc,mappa:()=>altSeg("mappa")+(window.mapView?mapView():""),reg:()=>altSeg("reg")+tabReg()};
+const TABS={app:()=>`<section class="card"><h2>Appunti</h2><textarea id="notes" style="min-height:55vh" placeholder="Storia, alleati, obiettivi…">${esc(S.notes||"")}</textarea></section>`,lib:tabLib,eroe:tabEroe,batt:tabBatt,mag:tabMag,zaino:tabZaino,cresc:tabCresc,mappa:()=>altSeg("mappa")+(window.mapView?mapView():""),reg:()=>altSeg("reg")+tabReg()};
 function recalc(){C=calc()}
 function renderNav(){
   $("#nav").innerHTML=tabsList().map(([k,n])=>`<button role="tab" data-act="tab" data-t="${k}" style="${(k==="scd"&&(papOn()||!scnOn()))||(k==="scc"&&!papOn())?"opacity:.5":""}" aria-selected="${navKey()===k}">${ICON[k]}<span>${n}</span></button>`).join("");
