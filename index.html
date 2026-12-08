@@ -1913,9 +1913,6 @@ function pvSheet(){
    ${n===0?`<div class="verdict ko">A 0 PV il personaggio muore</div>`:""}
    <input type="range" id="pvr" min="0" max="${m}" value="${n}" aria-label="Punti Vita attuali" style="--p:${m?n/m*100:0}%">
    <div class="grid g3" style="grid-template-columns:repeat(4,1fr);margin-top:6px">${[-5,-1,1,5].map(d=>`<button class="btn sec" data-act="pvd" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)}</button>`).join("")}</div>
-   <h3>Riposo</h3>
-   <div class="grid g2"><button class="btn sec" data-act="rest" data-t="b">Riposo breve</button><button class="btn" data-act="rest" data-t="l">Riposo lungo</button></div>
-   <p class="xs mut" style="margin-top:8px">Breve: recuperi tanti PV quanti ne hai in quel momento (fino al massimo). Lungo: recuperi tutti i PV e le abilità giornaliere.</p>
    <button class="btn ghost" style="width:100%;margin-top:12px" data-act="close">Chiudi</button>`);
 }
 function rinasc(){const e=S.inv.find(x=>x.id==="m_ciondolo"&&x.pw===11&&!x.pwU&&x.on!==false);if(!e)return false;e.pwU=1;cbPut({k:"mxu",nm:"Ciondolo Mistico del Mago",pw:"Rinascita"});try{snd("phoenix");DiceFX.burst(innerWidth/2,innerHeight*.4,100,DiceFX.GOLD,7);vib([60,40,100])}catch(_e){}toast("Rinascita! Torni a 1 Punto Vita. Il potere si è esaurito.");return true}
@@ -1991,7 +1988,7 @@ function tabEroe0(){
    <div class="note"><b>${esc(C.race.n)}.</b> ${esc(C.race.s)}</div></section>
   <section class="card"><h2>Prove</h2>${sk}</section>`;
 }
-function tabEroe(){const a=tabEroe0(),m='<section class="card"><h2>Prove</h2>',i=a.indexOf(m);return (i<0?a+tabBatt():a.slice(0,i)+tabBatt()+a.slice(i))+cloudCard()}
+function tabEroe(){const a=tabEroe0(),m='<section class="card"><h2>Prove</h2>',i=a.indexOf(m);const rp='<section class="card"><h2>Riposo</h2><div class="grid g2"><button class="btn sec" data-act="rest" data-t="b">Riposo breve</button><button class="btn" data-act="rest" data-t="l">Riposo lungo</button></div><p class="xs mut" style="margin-top:8px">Breve: recuperi tanti PV quanti ne hai in quel momento (fino al massimo). Lungo: recuperi tutti i PV e le abilità giornaliere.</p></section>';return (i<0?a+rp+tabBatt():a.slice(0,i)+rp+tabBatt()+a.slice(i))+cloudCard()}
 /* ---------- BATTAGLIA ---------- */
 function libSpells(){
   if(!isCaster())return [];const L=SPELLS[S.cls]||[],ch=(S.spells&&S.spells[S.cls])||{},out=[];
