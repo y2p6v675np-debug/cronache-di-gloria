@@ -170,12 +170,12 @@ chiesa(){setup(16,14,null,{fl:'#bdb8ae',pat:'stone',out:'#2a2a2e',wl:'#55524c'})
 cripta(){setup(16,12,null,{fl:'#7e7e86',pat:'stone',out:'#1c1c20',wl:'#46464e'});door('s',7);put('stairs',2,2,{wall:'n',u:'su'});
  for(let i=0;i<6;i++)put('coffin',1,2,{pad:1});for(let i=0;i<4;i++)put('pillar',1,1,{pad:1});put('altar',3,1,{wall:'n'});put('statue',1,1,{wall:'any'});for(let i=0;i<8;i++){const c=put('crystal',1,1,{wall:'any'});}perim(6);dust(10,'#9fe');},
 prigione(){const v=ri(0,2);
- if(v===0){setup(16,10,null,{fl:'#85858c',pat:'stone',out:'#1c1c20',wl:'#46464e'});door('s',ri(2,12));for(let i=0;i<3;i++){const x=1+i*5;at('bars',x,1,4,1);at('part',x+4,1,1,3);at('bars',x,4,4,1);for(let j=1;j<4;j++)if(cin(x+1,j))rsv[j][x+1]=1;put('bed',1,2,{r:{x0:x,x1:x+3,y0:1,y1:3}})}
+ if(v===0){setup(16,10,null,{fl:'#85858c',pat:'stone',out:'#1c1c20',wl:'#46464e'});door('s',ri(2,12));for(let i=0;i<3;i++){const x=1+i*5;at('bars',x,1,4,1);at('part',x+4,1,1,3);at('bars',x,4,3,1);for(let j=1;j<4;j++)if(cin(x+1,j))rsv[j][x+1]=1;put('bed',1,2,{r:{x0:x,x1:x+3,y0:1,y1:3}})}
   put('table',2,1,{pad:1,chairs:1,r:{x0:1,x1:W-2,y0:6,y1:H-2}});for(let i=0;i<2;i++)put('barrel',1,1,{wall:'any',r:{x0:0,x1:W-1,y0:5,y1:H-1}});put('chest',1,1,{wall:'any',r:{x0:0,x1:W-1,y0:5,y1:H-1}});perim(5)}
  else if(v===1){setup(20,11,null,{fl:'#76767e',pat:'stone',out:'#16161a',wl:'#40404a'});door('w',4);
-  for(let i=0;i<4;i++){const x=1+i*5;at('part',x+4,1,1,3);at('part',x+4,7,1,3);at('bars',x,4,4,1);at('bars',x,6,4,1);if(rn()>.2)put('bed',1,1,{r:{x0:x,x1:x+3,y0:1,y1:3}});if(rn()>.2)put('bed',1,1,{r:{x0:x,x1:x+3,y0:7,y1:9}})}
+  for(let i=0;i<4;i++){const x=1+i*5;if(x+4<W){at('part',x+4,1,1,3);at('part',x+4,7,1,3)}at('bars',x,4,3,1);at('bars',x,6,3,1);if(rn()>.2)put('bed',1,1,{r:{x0:x,x1:x+3,y0:1,y1:3}});if(rn()>.2)put('bed',1,1,{r:{x0:x,x1:x+3,y0:7,y1:9}})}
   put('rack',2,1,{wall:'any',r:{x0:0,x1:W-1,y0:4,y1:6}});for(let i=0;i<2;i++)put('barrel',1,1,{});perim(7);dust(8,'#cfc')}
- else{setup(16,12,null,{fl:'#7a7a82',pat:'stone',out:'#16161a',wl:'#40404a'});door('s',ri(3,11));at('bars',1,1,3,1);at('bars',1,4,3,1);at('part',4,1,1,4);if(rn()>.3)put('bed',1,2,{r:{x0:1,x1:3,y0:1,y1:3}});
+ else{setup(16,12,null,{fl:'#7a7a82',pat:'stone',out:'#16161a',wl:'#40404a'});door('s',ri(3,11));at('bars',1,1,3,1);at('bars',1,4,2,1);at('part',4,1,1,4);if(rn()>.3)put('bed',1,2,{r:{x0:1,x1:3,y0:1,y1:3}});
   put('table',3,2,{pad:1,chairs:1,r:{x0:5,x1:W-2,y0:3,y1:H-3}});put('rack',2,1,{wall:'any',pad:1});put('fire',1,2,{wall:'e'});put('shelf',2,1,{wall:'n'});for(let i=0;i<2;i++)put('barrel',1,1,{wall:'any'});put('chest',1,1,{wall:'any'});put('statue',1,1,{wall:'any'});perim(6)}},
 cucine(){setup(16,11,null,{fl:'#b4a48a',pat:'stone',out:'#2a2a2e',wl:'#5a4a3a'});door('s',ri(3,12));put('fire',3,2,{wall:'n',pad:1});put('fire',2,2,{wall:'w'});for(let i=0;i<2;i++)put('table',3,2,{pad:1});put('cauldron',1,1,{pad:1});put('cauldron',1,1,{pad:1});for(let i=0;i<4;i++)put('barrel',1,1,{wall:'any'});for(let i=0;i<4;i++)put('crate',1,1,{wall:'any'});put('shelf',2,1,{wall:'any'});put('shelf',2,1,{wall:'any'});perim(5);dust(8,'#fff')},
 armeria(){setup(16,11,null,{fl:'#8f8f96',pat:'stone',out:'#2a2a2e',wl:'#55555d'});door('s',7);for(let x=1;x<W-2;x+=3)at('shelf',x,1,2,1);for(let i=0;i<6;i++)put('statue',1,1,{wall:'any'});put('rack',3,1,{pad:1});put('rack',3,1,{pad:1});put('table',3,2,{pad:1});for(let i=0;i<3;i++)put('chest',1,1,{wall:'any'});put('crate',1,1,{wall:'any'});rug(5,H-5,6,3,'#5a2a2a','#d4ae2c');perim(6)},
@@ -315,7 +315,19 @@ function crit(){const k=CUR,A=[];const path=(y0)=>{let d=`M${-30} ${y0}`;for(let
  if(k==='nave'&&NF===0)for(let i=0;i<2;i++)A.push(bird(i));
  return A.join('')}
 let CUR='',NF=0;
-let LS=0;function build(id,f,sd){sd=(sd>>>0)||1;if(ST&&CUR===id&&NF===(f||0)&&LS===sd)return{W,H};CUR=id;NF=f||0;LS=sd;VB=null;seed=sd;SD=seed%997;GEN[id](NF);ST=null;return{W,H}}
+let LS=0;function build(id,f,sd){sd=(sd>>>0)||1;if(ST&&CUR===id&&NF===(f||0)&&LS===sd)return{W,H};CUR=id;NF=f||0;LS=sd;VB=null;seed=sd;SD=seed%997;GEN[id](NF);repair();ST=null;return{W,H}}
+/* niente zone chiuse: se degli oggetti isolano una parte della stanza, si tolgono i più piccoli che bloccano il passaggio */
+function repair(){const KEEP={water:1,stairs:1,part:1,ruin:1,merlon:1,bars:1,pillar:1,hatch:1,mast:1,fire:1};const free=(x,y)=>cin(x,y)&&!(occ[y][x]&&occ[y][x].t!=='water');
+ const starts=()=>{const L=[];for(const dr of DR)for(let j=0;j<dr.h;j++)for(let i=0;i<dr.w;i++){const x=dr.x+i+(dr.s==='w'?1:dr.s==='e'?-1:0),y=dr.y+j+(dr.s==='n'?1:dr.s==='s'?-1:0);if(free(x,y))L.push([x,y])}
+  const st=O.find(o=>o.t==='stairs');if(st)for(let j=st.y-1;j<=st.y+st.h;j++)for(let i=st.x-1;i<=st.x+st.w;i++)if(free(i,j))L.push([i,j]);
+  if(!L.length){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(free(x,y))return[[x,y]]}return L};
+ const N4=[[1,0],[-1,0],[0,1],[0,-1]];
+ for(let it=0;it<60;it++){const seen=new Set(),q=starts();q.forEach(a=>seen.add(a[0]+','+a[1]));let h=0;while(h<q.length){const[x,y]=q[h++];for(const[dx,dy]of N4){const a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&free(a,b)){seen.add(k);q.push([a,b])}}}
+  const U=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(free(x,y)&&!seen.has(x+','+y))U.push([x,y]);if(!U.length)return;
+  const cand=new Map();for(const[x,y]of U)for(const[dx,dy]of N4){const a=x+dx,b=y+dy;if(a<0||b<0||a>=W||b>=H)continue;const o=occ[b][a];if(!o||KEEP[o.t]||SP[o.t].bl===0)continue;let bridge=0;for(const[ex,ey]of N4){const c=a+ex,d=b+ey;if(seen.has(c+','+d))bridge=1}const sc=(bridge?0:100)+o.w*o.h;if(!cand.has(o)||cand.get(o)>sc)cand.set(o,sc)}
+  if(!cand.size)return;let best=null,bs=1e9;cand.forEach((v,o)=>{if(v<bs){bs=v;best=o}});
+  for(let j=best.y;j<best.y+best.h;j++)for(let i=best.x;i<best.x+best.w;i++)if(occ[j]&&occ[j][i]===best)occ[j][i]=null;
+  if(best.ch)best.ch.forEach(c=>{if(rsv[c[1]]&&!occ[c[1]][c[0]])rsv[c[1]][c[0]]=0});O.splice(O.indexOf(best),1)}}
 function stat(){if(ST)return ST;const m=C;let g=`<rect x="${-m}" y="${-m}" width="${(W+2)*C}" height="${(H+2)*C}" fill="${cfg.out}"/>`;
  if(FX[0]==='SEA')g+=seaS();g+=floorS()+F.join('')+gridS();
  g+=`<g opacity=".9">${O.filter(o=>SP[o.t].bl===0&&SP[o.t].k!=='stairs'&&SP[o.t].k!=='camp').map(objS).join('')}</g>`;g+=O.filter(o=>SP[o.t].k==='stairs').map(objS).join('');
@@ -366,7 +378,7 @@ function heroIc(c){c=String(c||'').toLowerCase();return/guerrier|barbar|cavalier
 function look(n){n=String(n||'').toLowerCase();return/lup|cane|segugi|iena/.test(n)?{k:'wolf',c:'#D85A30'}:/orso/.test(n)?{k:'bear',c:'#8a4a2a'}:/schelet|zombi|non mort|spettr|lich|fantasm|mummi|scheletr/.test(n)?{k:'skull',c:'#6a6a78'}:/ragn|aracn/.test(n)?{k:'spider',c:'#4a3a5a'}:{k:'dot',c:'#A32D2D'}}
 function coin(k,c,L,px){px=px||28;return `<svg width="${px}" height="${px}" viewBox="-14 -14 28 28" style="flex:none"><circle r="12" fill="${c}" stroke="#fff" stroke-width="2"/><g transform="scale(1.1)">${glyph(k,c,L)}</g></svg>`}
 function stairAt(x,y){const o=O.find(b=>b.t==='stairs'&&x>=b.x-1&&x<=b.x+b.w&&y>=b.y-1&&y<=b.y+b.h);return o?o.u||null:null}
-return{ovS,pcost,reach,PAL,heroIc,look,coin,places:PLACES,build,html,place,attach,css,cover,dist,pname,pawnsS,blocked,stairAt,stairPos,size:()=>({W,H})}
+return{ovS,pcost,reach,PAL,heroIc,look,coin,places:PLACES,build,html,place,attach,css,cover,dist,pname,pawnsS,blocked,stairAt,stairPos,size:()=>({W,H}),dbg:()=>({O,occ,IN,DR,W,H,SP})}
 })();
 </script>
 <title>Scheda Giocatori Cronache di Gloria</title>
