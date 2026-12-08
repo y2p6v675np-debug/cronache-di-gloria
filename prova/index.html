@@ -2302,7 +2302,7 @@ function act(a,el,ev){
   case "begin":if(!S.pr||!S.pc){toast("Scegli razza e classe.");vib([20,40,20]);break}
     S.race=S.pr;S.cls=S.pc;S.blank=false;S.slots={};S.ira=0;S.isp=false;S.tab="eroe";delete S.pr;delete S.pc;applyKit(S);fixEquip();save();render();$("#view").scrollTop=0;try{fxPulse("forge")}catch(_e){}toast("Personaggio creato.");break;
   case "pv":pvSheet();break;
-  case "pvd":setPV(pvNow()+num(d.d));vib(8);break;
+  case "pvd":setPV(pvNow()+num(d.d));vib(8);try{scnRender()}catch(e){}break;
   case "rest":rest(d.t);break;
   case "dcd":if(LR){LR.dc=(LR.dc==null?(LR.kind==="hit"?10:9):LR.dc)+num(d.d);if(LR.kind==="hit")S.tdc=LR.dc;renderRoll();save()}break;
   case "dcset":if(LR){LR.dc=num(d.v);renderRoll()}break;
@@ -2576,9 +2576,9 @@ function scnIni(){if(!iniAsk())return;if(S.cb&&S.cb.k==="ini"&&S.cb.t===S.ini.t)
   cbPut({k:"ini",v:LR.r+mod,t:S.ini.t});render(1)}
 function scnHtml(){
   const b=btOn()?S.bt:null,mine=isMine();
-  const top=`<div class="scth"><div><div class="scte">${b?"Scontro · round "+(b.round||1):"Prima dello scontro"}</div><div class="sctt" style="display:flex;align-items:center;gap:6px">${mpCoin()}${esc(S.name||"")}</div></div><button class="btn sec sm" data-act="scnhide">Torna alla scheda</button></div>`;
+  const top=`<div class="scth"><div><div class="scte">${b?"Scontro · round "+(b.round||1):"Prima dello scontro"}</div><div class="sctt" style="display:flex;align-items:center;gap:6px">${mpCoin()}${esc(S.name||"")}</div></div><div style="display:flex;gap:6px"><button class="btn sm" data-fxsim>Dadi</button><button class="btn sec sm" data-act="scnhide">Torna alla scheda</button></div></div>`;
   const chips=[...cnList().map(k=>`<span class="cnc"><b>${k}</b></span>`),...fxList().map(n=>`<span class="cnc" style="background:var(--brass)"><b>${esc(n)}</b>${S.fx[n].t>0?` <em>${S.fx[n].t} t</em>`:""}</span>`)].join("");
-  const stat=`<section class="card"><div class="grid g3"><div class="stat"><span class="l">Punti Vita</span><span class="v num">${pvNow()}/${C.pvMax}</span></div><div class="stat"><span class="l">DC</span><span class="v num">${C.prot}</span></div><div class="stat"><span class="l">Velocità</span><span class="v num">${C.vel}</span></div></div>${chips?`<div class="cnbar" style="margin-top:10px">${chips}</div>`:""}</section>`;
+  const stat=`<section class="card"><div class="grid g3"><div class="stat"><span class="l">Punti Vita</span><span class="v num">${pvNow()}/${C.pvMax}</span></div><div class="stat"><span class="l">DC</span><span class="v num">${C.prot}</span></div><div class="stat"><span class="l">Velocità</span><span class="v num">${C.vel}</span></div></div>${chips?`<div class="cnbar" style="margin-top:10px">${chips}</div>`:""}<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">${[-5,-1,1,5].map(d=>`<button class="btn sec" data-act="pvd" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)} PV</button>`).join("")}</div><button class="btn" style="width:100%;margin-top:8px;min-height:50px" data-fxsim>Dadi · tira quello che vuoi</button></section>`;
   if(!b){const done=S.cb&&S.cb.k==="ini"&&S.cb.t===S.ini.t;
     return top+`<div class="scb">${stat}<section class="card"><h2>Tira l'iniziativa</h2><p class="sm">Il Master sta per iniziare lo scontro. Tira il d20: il risultato arriva da solo al Master.</p>${done?`<div class="note" style="text-align:center"><b style="font-size:34px">${S.cb.v}</b><div class="sm">La tua iniziativa. Aspetta che il Master inizi lo scontro.</div></div>`:`<button class="btn" style="width:100%;min-height:54px;font-size:17px" data-act="scninit">Tira l'iniziativa · d20${C.ib.init?sgn(C.ib.init):""}</button>`}</section></div>`}
   const ord=b.ord&&b.ord.length?b.ord:[...(b.pl||[]).map(x=>({key:x.cid,k:"p",n:x.n})),...(b.en||[]).map(x=>({key:"e"+x.id,k:"e",n:x.n}))];
