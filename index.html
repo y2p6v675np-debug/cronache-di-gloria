@@ -1947,7 +1947,7 @@ function renderHud(){
 /* ---------- componenti ---------- */
 const sw=(act,attrs,on,label)=>`<button type="button" class="sw" role="switch" aria-checked="${on?"true":"false"}" data-act="${act}" data-swv="${on?1:0}" ${attrs} aria-label="${esc(label)}"><i></i></button>`;
 const limited=a=>/(1|una) volta (al giorno|per riposo|per combattimento|per battaglia)|una volta al giorno/i.test(a);
-const ICON={
+const ICON={lib:'<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M4 20l7-2 8-8-5-5-8 8z"/><path d="M3 21l3-1"/></svg>',
  eroe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>',
  batt:'<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M4 20l7-2 8-8-5-5-8 8z"/><path d="M3 21l3-1"/></svg>',
  mag:'<svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 .5-4 3.5 1.2 5L12 14.3 7.8 17l1.2-5L5 8.5 10 8z"/></svg>',
@@ -1956,7 +1956,8 @@ const ICON={
  mappa:'<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
  reg:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg>'};
 const isCaster=()=>["Mago","Chierico"].includes(S.cls);
-const tabsList=()=>[["eroe","Eroe"],...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["altro","Altro"]];
+function papOn(){return !!(S.bt&&S.bt.pap)}
+const tabsList=()=>[["eroe","Eroe"],...(papOn()?[["lib","Battaglia"]]:[]),...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["altro","Altro"]];
 const navKey=()=>S.tab==="mappa"||S.tab==="reg"?"altro":S.tab;
 ICON.altro='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
 const altSeg=k=>`<div class="seg" style="margin-bottom:12px"><button data-act="tab" data-t="mappa" aria-pressed="${k==="mappa"}">Mappa</button><button data-act="tab" data-t="reg" aria-pressed="${k==="reg"}">Regole</button></div>`;
@@ -1983,6 +1984,17 @@ function tabEroe0(){
 }
 function tabEroe(){const a=tabEroe0(),m='<section class="card"><h2>Prove</h2>',i=a.indexOf(m);return i<0?a+tabBatt():a.slice(0,i)+tabBatt()+a.slice(i)}
 /* ---------- BATTAGLIA ---------- */
+function tabLib(){
+  const ws=weapons(),L=window.__lib;
+  const res=L?`<section class="card" style="text-align:center"><div class="xs mut">${esc(L.t)}</div><div class="num" style="font-size:46px;line-height:1.1">${L.v}</div><div class="sm">${L.x}</div></section>`:"";
+  let am="";try{const a=ammoQ();am=a===null?"":`<div class="xs mut" style="margin-top:8px;text-align:center">Frecce nella faretra: <b class="num">${a}</b></div>`}catch(e){}
+  const stat=`<section class="card"><div class="grid g3"><div class="stat"><span class="l">Punti Vita</span><span class="v num">${pvNow()}/${C.pvMax}</span></div><div class="stat"><span class="l">DC</span><span class="v num">${C.prot}</span></div><div class="stat"><span class="l">Velocità</span><span class="v num">${C.vel}</span></div></div><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">${[-5,-1,1,5].map(d=>`<button class="btn sec" data-act="pvd" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)} PV</button>`).join("")}</div>${am}</section>`;
+  const wl=ws.length?ws.map(w=>{const hb=hitBonus(w),db=dmgBonus(w);return `<div class="row"><div class="main"><div class="name">${esc(w.name)}</div><div class="xs mut">${w.kind==="d"?"A distanza"+(w.range?` · ${w.range} m`:""):"Corpo a corpo"} · danno ${esc(w.dmg)}${db?sgn(db):""}</div></div><div class="acts" style="flex-direction:column;align-items:stretch;gap:6px"><button class="btn sm" data-act="libhit" data-i="${w.i}">Tiro per colpire ${sgn(hb)}</button><button class="btn sm" data-act="libdmg" data-i="${w.i}">Tiro per ferire</button></div></div>`}).join(""):`<div class="empty">Nessuna arma in mano.</div>`;
+  return `<section class="card"><h2>Battaglia libera</h2><p class="xs mut">Niente è automatico: tiri tu, il Master ti dice se hai colpito. Il 20 naturale raddoppia i danni dell'ultimo colpo.</p></section>${res}${stat}
+   <section class="card"><h2>Armi in mano</h2>${wl}<button class="btn sec" style="width:100%;margin-top:8px" data-act="swapw">Scambia arma</button></section>
+   <section class="card"><h2>Magie e oggetti</h2><div class="grid g2">${isCaster()?`<button class="btn" data-act="tab" data-t="mag">Lancia una magia</button>`:""}<button class="btn ${isCaster()?"sec":""}" data-act="scnobj">Usa un oggetto</button></div><p class="xs mut" style="margin-top:8px">Le magie si tirano dalla scheda Magia; gli oggetti si consumano da soli.</p></section>
+   <section class="card"><h2>Dadi</h2><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px">${[4,6,8,10,12,20,100].map(n=>`<button class="btn sec" data-act="libdie" data-n="${n}">d${n}</button>`).join("")}</div></section>
+   ${cnCard()}`}
 function tabBatt(){
   const ws=weapons();
   const wl=ws.length?ws.map(w=>{const hb=hitBonus(w),db=dmgBonus(w),bad=w.only&&w.only!==S.cls;
@@ -2264,7 +2276,7 @@ function cnToggle(k){
   save();render(1);if(document.querySelector("#sheet.on"))cnSheet()}
 
 /* ---------- render e eventi ---------- */
-const TABS={eroe:tabEroe,batt:tabBatt,mag:tabMag,zaino:tabZaino,cresc:tabCresc,mappa:()=>altSeg("mappa")+(window.mapView?mapView():""),reg:()=>altSeg("reg")+tabReg()};
+const TABS={lib:tabLib,eroe:tabEroe,batt:tabBatt,mag:tabMag,zaino:tabZaino,cresc:tabCresc,mappa:()=>altSeg("mappa")+(window.mapView?mapView():""),reg:()=>altSeg("reg")+tabReg()};
 function recalc(){C=calc()}
 function renderNav(){
   $("#nav").innerHTML=tabsList().map(([k,n])=>`<button role="tab" data-act="tab" data-t="${k}" aria-selected="${navKey()===k}">${ICON[k]}<span>${n}</span></button>`).join("");
@@ -2322,6 +2334,9 @@ function act(a,el,ev){
   case "xfire":{const tg=d.tk?{k:d.tk,id:d.ti,n:d.tn}:null;if(tg&&tg.k==="e"&&btOn()&&S.inv[i]){const it=itm(S.inv[i]);const th=ITX[it.id]&&ITX[it.id].th;scnGate({mode:"x",range:th?throwR():rngOf(it.desc),thr:th?1:0,name:it.name,tg,run:t=>xfire(i,t)})}else xfire(i,tg);break}
   case "fxoff":if(S.fx)delete S.fx[d.n];save();render(1);break;
   case "handtake":closeSheet();takeHand(num(d.i),true);break;
+  case "libhit":{const w=weapons().find(x=>x.i===num(d.i));if(!w)break;if(/Arco|Balestra/.test(w.name)){const a0=ammoQ();if(a0!==null){if(a0<=0){toast("Non hai più frecce: cambia arma.");break}S.am=a0-1;save()}}const r=rnd(20),hb=hitBonus(w);window.__lib={t:w.name+" · tiro per colpire",v:r+hb,x:`d20 ${r}${hb?(hb>0?" + ":" − ")+Math.abs(hb):""}${r===20?" · <b>20 naturale</b>":r===1?" · <b>1 naturale</b>":""}`,crit:r===20,w:w.name};vib(10);render(1);break}
+  case "libdmg":{const w=weapons().find(x=>x.i===num(d.i));if(!w)break;const dm=rollDice(w.dmg),db=dmgBonus(w),c2=window.__lib&&window.__lib.crit&&window.__lib.w===w.name;window.__lib={t:w.name+" · tiro per ferire",v:(dm.total+db)*(c2?2:1),x:`${esc(w.dmg)} [${dm.dice.map(x=>x.v).join(", ")}]${db?(db>0?" + ":" − ")+Math.abs(db):""}${c2?" · ×2 (20 naturale)":""}`};vib(10);render(1);break}
+  case "libdie":{const n=num(d.n),r=rnd(n);window.__lib={t:"d"+n,v:r,x:""};vib(8);render(1);break}
   case "swapw":{const spare=S.inv.map((e,i)=>({e,i,it:itm(e)})).filter(x=>isW(x.it)&&!x.e.hand&&!(x.it.music&&S.cls!=="Bardo"));
     if(!spare.length){toast("Nello zaino non hai altre armi.");break}
     showSheet(`<h2 style="text-align:center">Scambia arma</h2><p class="sm" style="text-align:center">In combattimento cambiare arma costa <b>1 azione</b>. Vuoi cambiare l'arma?</p><div class="grid g2"><button class="btn" data-act="swapyes">Sì</button><button class="btn sec" data-act="close">No</button></div>`);break}
