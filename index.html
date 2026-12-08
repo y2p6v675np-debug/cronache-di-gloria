@@ -2301,7 +2301,7 @@ function render0(keep){
   document.body.classList.remove("blank");
   recalc();
   if(S.tab==="batt")S.tab="eroe";
-  if(!tabsList().some(t=>t[0]===navKey())&&!(S.tab==="lib"&&papOn()))S.tab="eroe";
+  if((!tabsList().some(t=>t[0]===navKey())&&!(S.tab==="lib"&&papOn()))||(S.tab==="lib"&&!papOn()))S.tab="eroe";
   const v=$("#view"),st=v.scrollTop;
   renderHud();renderNav();
   const __ti=tabsList().map(t=>t[0]).indexOf(navKey()),__dx=window.__lastIdx==null||__ti===window.__lastIdx?0:(__ti>window.__lastIdx?26:-26);window.__lastIdx=__ti;
