@@ -1964,7 +1964,7 @@ const ICON={lib:'<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M4 20l7-2 8-8-5-
 const isCaster=()=>["Mago","Chierico"].includes(S.cls);
 function papGo(me){if(me!==S)return;const b=me.bt;if(!b||!b.pap||!b.go||me.papGo===b.go)return;me.papGo=b.go;if(Date.now()-(b.t||0)>6e5)return;setTimeout(()=>{try{window.__scnHide=1;scnRender();go("lib");vib([60,40,90]);toast("Lo scontro è iniziato.")}catch(e){}},400)}
 function papOn(){return !!(S.bt&&S.bt.pap)}
-const tabsList=()=>[["eroe","Eroe"],...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["scd","Scontro digitale"],["scc","Scontro cartaceo"],["altro","Mappa del mondo"]];
+const tabsList=()=>[["eroe","Scheda eroe"],...(isCaster()?[["mag","Magia"]]:[]),["zaino","Zaino"],["cresc","Crescita"],["scd","Scontro digitale"],["scc","Scontro cartaceo"],["altro","Mappa del mondo"]];
 const navKey=()=>S.tab==="mappa"||S.tab==="reg"?"altro":S.tab==="lib"?"scc":S.tab;
 ICON.altro=ICON.mappa;ICON.scd=ICON.batt;ICON.scc=ICON.batt;
 const altSeg=k=>`<div class="seg" style="margin-bottom:12px"><button data-act="tab" data-t="mappa" aria-pressed="${k==="mappa"}">Mappa</button><button data-act="tab" data-t="reg" aria-pressed="${k==="reg"}">Regole</button></div>`;
@@ -2005,7 +2005,7 @@ function tabLib(){
 function tabBatt(){
   const ws=weapons();
   const wl=ws.length?ws.map(w=>{const hb=hitBonus(w),db=dmgBonus(w),bad=w.only&&w.only!==S.cls;
-    return `<div class="row ${bad?"":""}"><div class="main"><div class="name">${esc(w.name)}</div><div class="xs mut">${w.kind==="d"?"A distanza"+(w.range?` · ${w.range} m`:""):"Corpo a corpo"} · danno ${esc(w.dmg)}${db?sgn(db):""}${bad?` · solo ${esc(w.only)}`:""}</div></div>
+    return `<div class="row ${bad?"":""}"><div class="main"><div class="name">${esc(w.name)}</div><div class="xs mut">${w.kind==="d"?"A distanza"+(w.range?` · ${w.range} m`:""):"Corpo a corpo"} · danno ${esc(w.dmg)}${db?sgn(db):""}${bad?` · solo ${esc(w.only)}`:""}</div>${w.music?`<div class="xs mut" style="margin-top:4px">Si usa come un arco. Fuori dallo scontro il suono distrae chi lo sente entro ${w.range||18} m: il Master decide durata ed effetto.</div>`:""}</div>
      <div class="acts" style="flex-direction:column;align-items:flex-end;gap:6px"><button class="btn sm" data-act="rhit" data-i="${w.i}" ${bad?"disabled":""}>Colpire ${sgn(hb)}</button><button class="btn sec sm" data-act="swapw">Scambia arma</button></div></div>`}).join(""):`<div class="empty">Nessuna arma in mano.</div>`;
   const spare=S.inv.map((e,i)=>({e,i,it:itm(e)})).filter(x=>isW(x.it)&&!x.e.hand&&!(x.it.music&&S.cls!=="Bardo"));
   const wl2=spare.length?`<h3 style="margin-top:12px">Nello zaino</h3>${spare.map(x=>`<div class="row"><div class="main"><div class="name">${esc(x.e.name||x.it.name)}</div><div class="xs mut">${TWOH(x.it)?"Due mani":"Una mano"} · danno ${esc(x.it.dmg||"1d6")}</div></div><div class="acts"><button class="btn sec sm" data-act="handtake" data-i="${x.i}">Prendi in mano</button></div></div>`).join("")}<p class="xs mut" style="margin-top:6px">In combattimento cambiare arma costa l'azione del turno. Fuori dallo scontro è libero.</p>`:"";
@@ -2017,7 +2017,7 @@ function tabBatt(){
     cls=`<section class="card"><h2>Colpo a sorpresa</h2><p class="sm">Se un alleato è già in corpo a corpo con un nemico, ti muovi fino a lui e fai un <b>attacco extra</b> che non costa l'azione: nessun tiro per colpire, ignora la DC per colpire, danno 1d6${C.ib.dmgM?` ${sgn(C.ib.dmgM)}`:""}. Poi fai la tua azione normale.</p>
       <button class="btn" style="width:100%" data-act="sneak">Colpo a sorpresa · tira 1d6</button></section>`}
   if(S.cls==="Bardo"){
-    cls=`<section class="card"><h2>Musica</h2><p class="sm">Lo strumento è un'arma a distanza (18 m, 1d6) e si usa come un arco. Fuori dallo scontro il suono distrae chi lo sente entro 18 m: il Master decide durata ed effetto.</p>
+    cls=!C.abs.includes("Ispirazione Bardica")?"":`<section class="card"><h2>Musica</h2>
       ${C.abs.includes("Ispirazione Bardica")?`<div class="tog"><div class="main"><div class="name">Ispirazione Bardica</div><div class="xs mut">Mentre suoni: +2 ai tiri per colpire e +1 ai danni.</div></div>${sw("isp","",S.isp,"Ispirazione Bardica")}</div>`:""}</section>`}
   if(S.cls==="Ranger"){
     cls=`<section class="card"><h2>Ranger</h2><p class="sm"><b>Maestria con archi:</b> +1 per colpire con gli archi. <b>Legame con la natura:</b> +3 alle prove su natura e animali (già nelle Prove).</p></section>`;
@@ -2033,7 +2033,7 @@ function tabBatt(){
   if(isCaster())cls=`<section class="card"><h2>${S.cls}</h2><p class="sm">I tuoi incantesimi sono nella scheda <b>Magia</b>. Per lanciarne uno tiri d20 + modificatore (${S.cls==="Mago"?"Intelligenza":"Carisma"}) e superi la DC dell'incantesimo.</p></section>`;
   const ab=[...new Set(C.abs)].map(n=>{const a=ABIL.find(x=>x.n===n),lim=limited(a.e),used=!!S.used[n];
     return `<div class="tog"><div class="main"><div class="name">${esc(n)}</div><div class="xs mut">${esc(a.e)}</div></div>${lim?`<div style="text-align:center"><div class="xs mut">Usata</div>${sw("used",`data-n="${esc(n)}"`,used,"Usata: "+n)}</div>`:""}</div>`}).join("");
-  return `${cnCard()}<section class="card"><h2>Attacchi</h2>${wl}${wl2}
+  return `${cnCard()}<section class="card"><h2>Attacchi</h2>${wl}
     <p class="xs mut" style="margin-top:8px">Il tiro per colpire è d20 + bonus di oggetti e abilità (mai la caratteristica). Il pareggio con la DC non colpisce. Un 20 naturale colpisce sempre e fa danno doppio; un 1 naturale è un fallimento. Con 20 e con 1 il Master decide che cosa succede. Un nemico che si allontana dal corpo a corpo ti dà un'azione di opportunità: un solo tiro per colpirlo.</p></section>
    ${cls}
    <section class="card"><h2>Abilità avanzate</h2>${ab||`<div class="empty">Dal livello 3 scegli un'abilità avanzata nella scheda Crescita.</div>`}</section>
