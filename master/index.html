@@ -140,9 +140,12 @@ async function start(){
     show("s-login");msg("Serve la connessione a internet.",true);return}
   if(!tok){show("s-login");return}
   let sec;const stP=FBX.get(tok,"master/state").catch(()=>null);
-  try{sec=await FBX.get(tok,"master/secret")}catch(e){
+  const rd=()=>FBX.get(tok,"master/secret");
+  try{try{sec=await rd()}catch(e0){if(e0.code==="PERMISSION_DENIED"||e0.code==="UNAUTHENTICATED")throw e0;await new Promise(r=>setTimeout(r,1500));sec=await rd()}}catch(e){
     if(e.code==="PERMISSION_DENIED"){$("rules").value=RULES((SES.info()||{}).email||"");show("s-rules");return}
-    show("s-login");msg("Non riesco a collegarmi. Riprova tra poco.",true);return}
+    if(e.code==="UNAUTHENTICATED"){try{SES.logout()}catch(x){}show("s-login");msg("Sessione scaduta: accedi di nuovo.",true);return}
+    const c=e.code||e.message||"?",why=c==="OFFLINE"?"Il pad non raggiunge internet (o Firebase è bloccato).":c==="RESOURCE_EXHAUSTED"?"Firebase ha raggiunto il limite giornaliero di letture.":"Errore di Firebase.";
+    show("s-login");msg("Non riesco a collegarmi. "+why+" ["+c+"] Riprova tra poco.",true);return}
   if(!sec||!sec.k){show("s-key");return}
   try{await openApp(sec.k,tok,stP)}catch(e){show("s-key");msg("La chiave salvata non funziona: incollala di nuovo.",true)}}
 $("eye").onclick=()=>{const i=$("pw"),sh=i.type==="password";i.type=sh?"text":"password";$("eye").textContent=sh?"Nascondi":"Mostra"};
