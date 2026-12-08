@@ -1854,7 +1854,7 @@ function rollAttackBt(i,tg,g,need){
   doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:null,sub:"contro "+tg.n+(g&&g.al?" · svantaggio (alleato in mischia)":"")+(tg.rp===1?" · svantaggio (bersaglio al riparo)":"")+(S.cond&&S.cond.Accecato?" · accecato: −3":""),dis:(g&&g.al)||tg.rp===1?1:0,al:g&&g.al?1:0,rp:tg.rp===1?1:0,dmg:{expr:dmgExpr,label:"Danni"},bt:{tg,w:w.name,wi:i,d:g&&g.d!=null?g.d:null,mv:need||0}});
 }
 function rollSpell(name,tg,tgs){
-  actTake("incantesimo");
+  actTake("incantesimo");try{if(btOn())cbPut({k:"spl",w:name,tn:tg?tg.n:""})}catch(e){}
   const list=SPELLS[S.cls].concat(XSP[S.cls]),sp=list.find(s=>s.n===name);if(!sp)return;
   const key=S.cls==="Mago"?"int":"car",mod=C.st[key].mod+C.ib.spell;
   const dd=firstDice(sp.e),sap=fxOnce("Sapere Arcano");if(sap){save();render(1)}
@@ -2471,7 +2471,11 @@ function dMM(expr){let mn=0,mx=0;(String(expr||"").replace(/\s/g,"").match(/[+-]
 function dgLv(mm,pv){if(!mm||!(pv>0))return"";return mm[0]>=pv?"l":mm[1]>=pv?"i":"n"}
 function dgTag(lv){return lv==="l"?'<b style="color:#c0392b">letale</b>':lv==="i"?'<b style="color:#d68910">incerto</b>':lv==="n"?'<b style="color:#1e8449">non letale</b>':""}
 function rpTag(rp){return rp===2?" · al riparo totale":rp===1?" · al riparo parziale":""}
-function askRun(q){try{if(!btOn()||(!isMine()&&q.k!=="opp")){toast("Il pad chiede un'azione, ma non è il tuo turno.");return}vib([30,40,30]);
+function askRun(q){try{if(btOn()&&(isMine()||q.k==="opp")){try{fxMsg(q.k==="opp"?"Opportunità!":q.k==="atk"?"Attacca!":q.k==="arma"?"Cambia arma":q.k==="obj"?"Usa oggetto":"Incantesimo","#ffd978",30)}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}if(!btOn()||(!isMine()&&q.k!=="opp")){toast("Il pad chiede un'azione, ma non è il tuo turno.");return}vib([30,40,30]);
+  if(q.k==="atk"&&actDone()){toast("Il tavolo chiede l'attacco, ma hai già usato la tua azione.");return}
+  if(q.k==="atk"&&GATE&&GATE.tg){toast("Hai già un attacco aperto: finiscilo qui.");return}
+  if(q.k==="atk"&&GATE&&!GATE.tg){act("scntg",{dataset:{id:q.tg.k+":"+q.tg.id}});return}
+  if(q.k==="atk"&&document.querySelector("#sheet.on")&&/Con quale arma/i.test((document.querySelector("#sheet")||{}).innerText||"")){window.__askTg=q.tg;setTimeout(()=>{window.__askTg=null},60000);toast("Scegli l'arma: il bersaglio è già "+(q.n||"scelto")+".");return}
   if(q.k==="atk"){window.__askTg=q.tg;setTimeout(()=>{window.__askTg=null},60000);toast("Dal tavolo: attacchi "+(q.n||"il bersaglio")+".");scnAtk();return}
   if(q.k==="opp"){if(!btOn())return;window.__askTg=q.tg;setTimeout(()=>{window.__askTg=null},60000);toast("Azione di opportunità su "+(q.n||"il bersaglio")+": un solo tiro per colpire.");scnAtk();return}
   if(q.k==="arma"){toast("Dal tavolo: cambia arma.");scnSwap();return}
