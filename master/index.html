@@ -80,8 +80,22 @@ ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
     if(r.status===404)return null;
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw err(r.status===403?"PERMISSION_DENIED":((j.error&&j.error.status)||("HTTP_"+r.status)));return j}
+  /* Canale in tempo reale (Realtime Database, streaming): serve solo da campanello. I dati restano su Firestore. */
+  const RTC=["https://cronache-di-gloria-default-rtdb.europe-west1.firebasedatabase.app","https://cronache-di-gloria-default-rtdb.firebaseio.com"];
+  let RTB=null;
+  async function rtBase(tok){if(RTB)return RTB;for(const u of RTC){try{const r=await fetch(u+"/.json?shallow=true&auth="+encodeURIComponent(tok));if(r.status===200||r.status===401||r.status===403){RTB=u;return u}}catch(e){}}return null}
+  const rt={
+    async notify(getTok,path){try{const t=await getTok();if(!t)return false;const b=await rtBase(t);if(!b)return false;const r=await fetch(b+"/"+path+".json?auth="+encodeURIComponent(t),{method:"PUT",body:JSON.stringify({t:Date.now()})});return r.ok}catch(e){return false}},
+    watch(getTok,path,onEv,onState){let es=null,stop=false,tm=null,tmr=null,fails=0,live=false;
+      const setLive=v=>{if(live!==v){live=v;try{onState&&onState(v)}catch(e){}}};
+      const re=()=>{try{es&&es.close()}catch(x){}es=null;setLive(false);if(stop)return;clearTimeout(tm);clearTimeout(tmr);fails++;tm=setTimeout(open,Math.min(300000,15000*fails))};
+      const ev=()=>{fails=0;setLive(true);try{onEv()}catch(x){}};
+      async function open(){if(stop)return;try{const t=await getTok();const b=t&&await rtBase(t);if(!b)throw 0;es=new EventSource(b+"/"+path+".json?auth="+encodeURIComponent(t));
+        es.onopen=()=>{fails=0;setLive(true)};es.addEventListener("put",ev);es.addEventListener("patch",ev);es.addEventListener("auth_revoked",re);es.addEventListener("cancel",re);es.onerror=re;
+        clearTimeout(tmr);tmr=setTimeout(re,45*60*1000)}catch(e){re()}}
+      open();return{close(){stop=true;clearTimeout(tm);clearTimeout(tmr);try{es&&es.close()}catch(x){}setLive(false)},get live(){return live}}}};
   window.FBX={
-    session,
+    session,rt,
     async get(tok,path){const j=await req(tok,"GET",path);return j?dec(j):null},
     async set(tok,path,obj){await req(tok,"PATCH",path,enc(obj));return true},
     async del(tok,path){await req(tok,"DELETE",path);return true},
