@@ -2482,6 +2482,9 @@ function askRun(q){try{if(btOn()&&(isMine()||q.k==="opp")){try{fxMsg(q.k==="opp"
   if(q.k==="arma"){toast("Dal tavolo: cambia arma.");scnSwap();return}
   if(q.k==="obj"){toast("Dal tavolo: usa un oggetto.");scnObj();return}
   if(q.k==="mag"){if(!actOk("atk"))return;toast("Dal tavolo: scegli l'incantesimo.");window.__scnHide=1;go("mag");scnRender();return}}catch(e){}}
+function scnInRange(){try{const b=S.bt;if(!btOn()||!isMine()||actDone()||!b.map||!window.CDGMAP)return "";CDGMAP.build(b.map.id,b.map.f,b.map.seed);const L=mpPl(),me=L.find(p=>p.key===myId());if(!me||me.x==null)return "";
+  const reach=Math.max(1,...weapons().map(w=>w.kind==="d"?(w.range||0):1));const n=L.filter(p=>!p.pl&&p.x!=null).map(p=>({p,d:CDGMAP.dist(me,p)})).filter(z=>z.d<=reach&&CDGMAP.cover(me,z.p)[0]<2).sort((x,y)=>x.d-y.d);
+  if(!n.length)return "";return `<div style="margin-bottom:8px;padding:10px 12px;border-radius:12px;background:var(--gold,#d9a92a);color:#1a1408;font-weight:700">${n.map(z=>esc(z.p.n)+" ("+(z.d<=1?"a contatto":z.d+" m")+")").join(", ")} a portata: tocca «Attacca».</div>`}catch(e){return ""}}
 function scnGate(g){GATE=g;if(window.__askTg&&window.__askK!==bk())window.__askTg=null;if(window.__askTg&&!g.tg&&!g.multi){const q=window.__askTg;window.__askTg=null;const t=q.k==="p"?((S.bt&&S.bt.pl)||[]).map(x=>({id:x.cid,n:x.n,rp:x.rp||0})).find(x=>x.id===q.id):((S.bt&&S.bt.en)||[]).find(x=>String(x.id)===String(q.id));if(t){const rp=Math.max(t.rp||0,mpCovP(q.k,t)||0);if(rp<2)g.tg={k:q.k,id:t.id,n:t.n,rp}}}const en=[...((S.bt&&S.bt.en)||[]).map(x=>({k:"e",id:x.id,n:x.n,rp:x.rp||0,dn:x.dn,dx:x.dx,ep:x.ep})),...((S.bt&&S.bt.pl)||[]).filter(x=>x.cid!==myId()).map(x=>({k:"p",id:x.cid,n:x.n,rp:x.rp||0}))];
   if(g.tg||!en.length){if(g.tg&&window.__askOpp&&g.mode==="m"){window.__askOpp=0;scnCheck(1);return}window.__askOpp=0;if(!(g.tg&&mpAuto()))scnDist();return}
   if(g.multi){g.sel=[];scnMtShow(en);return}
@@ -2531,7 +2534,7 @@ function scnMv(n){const left=mvLeft();if(n<1){toast("Scrivi quanti metri.");retu
   closeSheet();mvSpend(n);cbPut({k:"mov",m:n,tn:""});render(1);toast("Ti muovi di "+n+" m.")}
 const actKey=()=>btOn()?bk()+xph():(S.lamaB=0,"");
 const actDone=()=>actUsed()>=actCap()?((S.act&&S.act.w)||"azione"):"";
-function bk(){return (S.bt.round||1)+"|"+S.bt.cur}
+function bk(){return (S.bt.bid||0)+"/"+(S.bt.round||1)+"|"+S.bt.cur}
 function xph(){return S.xt&&S.xt.key===bk()&&S.xt.ph>0?"#"+S.xt.ph:""}
 function xtObj(){if(!(S.xt&&S.xt.key===bk()))S.xt={key:bk(),ph:0,rem:0,br:0};return S.xt}
 function hasBr(){return S.inv.some(e=>e.id==="o_bracc"&&e.on!==false)}
@@ -2571,7 +2574,7 @@ function scnHtml(){
   const left=mvLeft(),blk=mvBlock();
   const act=mine?`<div class="scme">Tocca a te</div>
    <section class="card"><h2>Movimento</h2><div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font:800 34px var(--display)">${left} m</span><span class="xs mut">rimasti su ${C.vel} m · 1 m = 1 casella</span></div>${blk?`<div class="note bad" style="margin-top:8px">${esc(blk)}</div>`:""}<button class="btn sec" style="width:100%;margin-top:10px" data-act="scnmov">Mi muovo…</button></section>
-   <section class="card"><h2>Azione</h2>${actDone()?`<div class="note" style="margin-bottom:8px"><b>Azione usata</b> (${esc(actDone())}). Ora puoi solo muoverti o passare il turno.</div>`:""}${xph()?`<div class="note" style="margin-bottom:8px"><b>Turno extra</b>: muoviti e agisci ancora.</div>`:""}${lamaOk()?`<button class="btn" style="margin-bottom:8px;width:100%" data-act="lamaf">Furia delle Anime: attacco extra e +2 danni (1 volta per combattimento)</button>`:""}<div class="grid g2"><button class="btn" data-act="scnatk">Attacca</button>${LR&&LR.btDmg&&!LR.dm?`<button class="btn" data-act="scnrd">Tira i danni · ${esc(LR.dmg.expr)}</button>`:""}<button class="btn" data-act="scnobj">Usa oggetto</button><button class="btn" data-act="scnswap">Cambia arma</button>${isCaster()?`<button class="btn" data-act="scnmag">Incantesimo</button>`:""}${!mvRun()&&!(S.act&&S.act.key===actKey()&&S.act.atk)&&!actDone()?`<button class="btn sec" data-act="scnrun">Corri (doppio movimento, usa un'azione)</button>`:""}<button class="btn sec" data-act="scnpass">${xtPend()?"Fai il turno extra":"Passa il turno"}</button></div></section>`
+   <section class="card"><h2>Azione</h2>${actDone()?`<div class="note" style="margin-bottom:8px"><b>Azione usata</b> (${esc(actDone())}). Ora puoi solo muoverti o passare il turno.</div>`:""}${xph()?`<div class="note" style="margin-bottom:8px"><b>Turno extra</b>: muoviti e agisci ancora.</div>`:""}${lamaOk()?`<button class="btn" style="margin-bottom:8px;width:100%" data-act="lamaf">Furia delle Anime: attacco extra e +2 danni (1 volta per combattimento)</button>`:""}${scnInRange()}<div class="grid g2"><button class="btn" data-act="scnatk">Attacca</button>${LR&&LR.btDmg&&!LR.dm?`<button class="btn" data-act="scnrd">Tira i danni · ${esc(LR.dmg.expr)}</button>`:""}<button class="btn" data-act="scnobj">Usa oggetto</button><button class="btn" data-act="scnswap">Cambia arma</button>${isCaster()?`<button class="btn" data-act="scnmag">Incantesimo</button>`:""}${!mvRun()&&!(S.act&&S.act.key===actKey()&&S.act.atk)&&!actDone()?`<button class="btn sec" data-act="scnrun">Corri (doppio movimento, usa un'azione)</button>`:""}<button class="btn sec" data-act="scnpass">${xtPend()?"Fai il turno extra":"Passa il turno"}</button></div></section>`
    :`<div class="scot">Tocca a ${esc(b.who||"")}</div><section class="card"><h2>Fuori dal tuo turno</h2><p class="xs mut">Puoi fare un'azione di opportunità tra un tuo turno e l'altro.</p><button class="btn sec" style="width:100%" data-act="scnatk">Azione di opportunità: attacca</button></section>`;
   return top+`<div class="scb">${cxCard()}${act}${mapCardP()}${stat}<section class="card"><h2>Ordine di turno</h2>${list||`<p class="sm mut">Nessuno in elenco.</p>`}</section></div>`}
 function mpPl(){const b=S.bt;if(!b||!b.map)return null;const me=myId(),mp=b.map.p||{},L=[];
@@ -2651,7 +2654,7 @@ async function cloudCheckAll(){if(!CLOUD)return;const list=ROSTER.ids.map(x=>x==
   for(const c of list){if(await cloudRemoved(t,c)){cloudGone(c);return}}}
 setTimeout(()=>{try{cloudCheckAll()}catch(e){}},1500);
 async function cloudSync(){if(!CLOUD||!S.cloud||!S.cloud.id||CST.busy)return;try{const t=await CLOUD.anon();if(await cloudRemoved(t,S))cloudGone(S)}catch(e){}}
-let __cs=0;setInterval(()=>{__cs++;if(document.visibilityState==="visible"&&(btOn()||__cs%2===0))cloudSync()},3000);
+let __cs=0;setInterval(()=>{__cs++;if(document.visibilityState==="visible"&&(btOn()||__cs%3===0))cloudSync()},2000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")cloudSync()});
 window.addEventListener("online",()=>{if(CLOUD&&S.cloud&&CST.err)cloudPush()});
 const hhmm=t=>{try{return new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}catch(e){return""}};
