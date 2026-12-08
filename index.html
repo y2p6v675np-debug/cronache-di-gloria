@@ -1851,7 +1851,7 @@ function renderRollOld(){
 function doRoll(o){
   LR={...o,r:rnd(20)};if(o.dis){const r2=rnd(20);LR.r2=Math.max(LR.r,r2);LR.r=Math.min(LR.r,r2)}
   if(o.bt&&o.dmg){LR.lock=1;
-    cbPut({k:"hit",w:o.bt.w,tn:o.bt.tg.n,tk:o.bt.tg.k,ti:o.bt.tg.id,d:o.bt.d,mv:o.bt.mv,tot:LR.r+LR.mod,nat:LR.r,al:o.al?1:0,rp:o.rp?1:0,rh:o.dis?LR.r2:0});LR.cbid=S.cb.id}
+    cbPut({k:"hit",w:o.bt.w,tn:o.bt.tg.n,tk:o.bt.tg.k,ti:o.bt.tg.id,d:o.bt.d,mv:o.bt.mv,tot:LR.r+LR.mod,nat:LR.r,al:o.al?1:0,rp:o.rp?1:0,rh:o.dis?LR.r2:0});LR.cbid=S.cb.id;window.__PEND={L:LR,t:Date.now()}}
   vib(18);FXR.open();
 }
 const modTxt=n=>n?` ${n>0?"+":"−"} ${Math.abs(n)}`:"";
@@ -1899,6 +1899,7 @@ function rollSpell(name,tg,tgs){
   const key=S.cls==="Mago"?"int":"car",mod=C.st[key].mod+C.ib.spell;
   const dd=firstDice(sp.e),sap=fxOnce("Sapere Arcano");if(sap){save();render(1)}
   doRoll({title:`${sp.n} · livello ${sp.lv}`,mod,kind:"magia",dc:sp.dc,sub:`${SN[key]} ${C.st[key].mod>=0?"":""}${C.ib.spell?`+ oggetti ${C.ib.spell}`:""}${sap?" · Pozione del Sapere Arcano: riesce da solo, salvo 1 naturale":""}`.trim(),dmg:dd?{expr:dd,label:/Ripristin|Cur|PV/.test(sp.e)&&!/danni/.test(sp.e)?"PV":"Danni"}:null,sp:tg?{tg,n:sp.n,tgs}:null});
+  if(window.__TAV!==0&&btOn()&&tg){const L0=LR;setTimeout(()=>{try{if(!L0||L0.dm||!L0.dmg||L0.dmg.label!=="Danni"||!L0.sp)return;const ok=L0.r!==1&&(L0.r===20||L0.dc==null||L0.r+L0.mod>L0.dc);if(!ok)return;L0.dm=rollDice(L0.dmg.expr);const t=L0.sp.tg;cbPut({k:"sdmg",w:L0.sp.n,tn:t.n,tk:t.k,ti:t.id,n:L0.dm.total,ok:1,ts:(L0.sp.tgs||[]).map(x=>({tk:x.k,ti:x.id,tn:x.n}))});if(LR===L0){vib(14);FXR.dmg();renderRoll()}else toast(L0.sp.n+": danni a "+t.n+": "+L0.dm.total+".")}catch(e){}},1800)}
 }
 function pvSheet(){
   const m=C.pvMax,n=pvNow();
@@ -2681,6 +2682,7 @@ function fxScreen(fx,label){try{if(window.matchMedia&&matchMedia("(prefers-reduc
 function fxMsg(t,col,big){try{const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:10000;pointer-events:none;text-align:center;font:700 "+(big||34)+"px/1.1 Cinzel,Georgia,serif;letter-spacing:.06em;color:"+(col||"#fff")+";text-shadow:0 0 18px "+(col||"#fff")+",0 2px 0 #000;max-width:90vw";document.body.appendChild(d);if(d.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)d.animate([{opacity:0,transform:"translate(-50%,-30%) scale(.7)"},{opacity:1,transform:"translate(-50%,-50%) scale(1.08)",offset:.18},{opacity:1,transform:"translate(-50%,-50%) scale(1)",offset:.7},{opacity:0,transform:"translate(-50%,-90%) scale(1)"}],{duration:1700,easing:"ease-out"}).onfinish=()=>d.remove();else setTimeout(()=>d.remove(),1500)}catch(e){}}
 function fxHurt(n){try{if(n>0){snd("thud");vib([40,30,70]);fxMsg("−"+n+" PV","#ff6a4a",30);DiceFX.flash("rgba(200,40,30,.35)")}else if(n<0){snd("heal");fxMsg("+"+(-n)+" PV","#7fe3a0",30);DiceFX.flash("rgba(90,220,150,.25)")}}catch(e){}}
 function scnEv(){
+  try{const P=window.__PEND;if(P&&S.res&&S.res.id===P.L.cbid){window.__PEND=null;if(Date.now()-P.t<600000&&!P.L.shown){if(!LR){LR=P.L;try{FXR.open()}catch(e){}}else if(LR!==P.L&&S.res.hit&&!S.res.gone&&P.L.dmg&&P.L.bt){const dm=rollDice(P.L.dmg.expr),t=P.L.bt.tg;cbPut({k:"hdmg",rid:P.L.cbid,w:P.L.bt.w,tn:t.n,tk:t.k,ti:t.id,n:dm.total});toast((S.res.crit?"Critico! ":"Colpito! ")+"Danni a "+t.n+": "+dm.total+(S.res.crit?" (raddoppiati dal Master)":"")+".")}}}}catch(e){}
   try{if(LR&&LR.lock&&!LR.shown&&S.res&&S.res.id===LR.cbid){LR.shown=1;if(S.res.hit&&!S.res.gone&&LR.bt){LR.lock=0;LR.btDmg=1;clearTimeout(__ac);if(window.__TAV!==0){const L0=LR;setTimeout(()=>{try{if(LR===L0&&LR.btDmg&&!LR.dm&&LR.dmg){LR.dm=rollDice(LR.dmg.expr);vib(14);FXR.dmg();btDmgSend();try{scnRender()}catch(e){}}}catch(e){}},1300)}}renderRoll();vib(S.res.hit?[30,40,60]:12);try{if(!S.res.gone){if(S.res.hit){snd(S.res.crit?"slam":"chop");fxMsg(S.res.crit?"Colpo critico!":"Colpito!",S.res.crit?"#ffd36b":"#ff8a6a")}else{snd("whoosh");fxMsg("Mancato!","#b9c8dc");DiceFX.flash("rgba(150,170,200,.22)")}}}catch(_e){}if(!document.querySelector("#fxroll.on"))toast(S.res.gone?"Il bersaglio non è più nello scontro.":S.res.hit?(S.res.crit?"20 naturale! ":"")+"Colpito! Tira i danni dalla schermata Scontro.":"Mancato.");if(S.res.hit&&!S.res.gone){try{const e=S.inv[LR.bt.wi],it=e&&itm(e);if(S.res.crit)DiceFX.burst(innerWidth/2,innerHeight*.34,90,DiceFX.GOLD,7);if(it){if(it.rar==="Leggendario")legFx(it);else fxEquip(it)}}catch(_e){}}}}catch(e){}
   try{const ev=(btOn()&&S.bt.ev)||[];window.__evS=window.__evS||null;
     if(window.__evS===null){window.__evS=new Set(ev.map(x=>x.id));return}
