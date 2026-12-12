@@ -2302,7 +2302,10 @@ function fxUse(it){
   S.fx=S.fx||{};const b=btOn()?S.bt:null,mineNow=!!(b&&b.cur===(S.cloud&&S.cloud.id));
   S.fx[d.n]={t:d.t,fresh:(d.t>0&&!mineNow)?1:0};if(mineNow)S.fxSeen=b.round;
   toast(`${d.n}: ${d.s}.`);return true}
-function fxTurn(prev){
+function turnAnim(prev){try{const b=S.bt;if(!(b&&b.on&&b.cur&&b.cur===myId()))return;const key=(b.bid||0)+"|"+b.round+"|"+b.cur;if(window.__tk===key)return;window.__tk=key;
+  if(!document.getElementById("tbcss")){const s=document.createElement("style");s.id="tbcss";s.textContent=".tban{position:fixed;inset:0;z-index:300;pointer-events:none;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,rgba(40,28,6,.5) 0,rgba(10,8,2,.85) 75%);color:#ffd978;text-shadow:0 0 22px #e0a020,0 2px 0 #000;animation:tbg 2.4s ease forwards}.tban b{display:block;font:700 clamp(30px,11vw,52px)/1.1 var(--display,Georgia,serif);letter-spacing:.12em;text-transform:uppercase;animation:ttt 2.4s cubic-bezier(.2,.8,.2,1) forwards;padding:0 16px}.tban i{display:block;font:600 12px var(--body,sans-serif);font-style:normal;letter-spacing:.3em;text-transform:uppercase;margin-bottom:10px;opacity:.85}@keyframes tbg{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}@keyframes ttt{0%{transform:scale(1.7);opacity:0;letter-spacing:.4em}25%{transform:scale(1);opacity:1;letter-spacing:.12em}100%{transform:scale(.96)}}@media (prefers-reduced-motion:reduce){.tban,.tban b{animation-duration:.01s}}";document.head.appendChild(s)}
+  const d=document.createElement("div");d.className="tban";d.innerHTML="<div><i>Round "+(b.round||1)+"</i><b>Tocca a te!</b></div>";document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}try{snd("tick")}catch(e){}setTimeout(()=>d.remove(),2500)}catch(e){}}
+function fxTurn(prev){try{turnAnim(prev)}catch(e){}
   if(!S.fx)return;const on=btOn();
   if(prev&&prev.on&&!on){let g=0;Object.keys(S.fx).forEach(n=>{if(S.fx[n].t>0){delete S.fx[n];g++}});S.fxSeen=0;if(g)toast("Scontro finito: gli effetti a turni sono terminati.");return}
   const b=S.bt;
