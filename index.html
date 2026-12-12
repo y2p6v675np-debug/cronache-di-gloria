@@ -1806,7 +1806,7 @@ window.__ddJ0=Date.now();
 function ddRecv(me,L){me.ddS=me.ddS||[];const fresh=L.filter(x=>x&&x.k&&!me.ddS.includes(x.k));if(!fresh.length)return;fresh.forEach(x=>{me.ddS.push(x.k);if(me.ddS.length>30)me.ddS.shift()});
   const show=fresh.filter(x=>x.t>window.__ddJ0-5000);if(!show.length)return;
   if(Array.isArray(me.ens))me.ens=me.ens.filter(e=>e.p||!show.some(x=>String(x.k).split("-").pop()===String(e.id)));
-  if(me===S){try{vib(30)}catch(e){}const t=$("#toast");t.textContent="☠️ "+show.map(x=>x.n).join(", ")+(show.length>1?" sono morti.":" è morto.");t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),5500)}}
+  if(me===S){try{vib(30)}catch(e){}const t=$("#toast");{const D=show.filter(x=>!x.f),F=show.filter(x=>x.f),tx=[];if(D.length)tx.push("☠️ "+D.map(x=>x.n).join(", ")+(D.length>1?" sono morti.":" è morto."));if(F.length)tx.push("🏃 "+F.map(x=>x.n).join(", ")+(F.length>1?" sono scappati.":" è scappato."));t.textContent=tx.join(" ")}t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),5500)}}
 function dmgBonus(w){
   let b=(w.dmgB||0)+fxSum("dmg")+(w.kind==="m"?C.ib.dmgM:0);
   if(C.iraOn)b+=2+(C.abs.includes("Ira Potenziata")?3:0);
