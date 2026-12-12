@@ -2825,11 +2825,12 @@ function cloudApplyM(me,p){const ts=+String(p.updated).slice(1);if(!(ts>(+me.clo
 async function cloudRemoved(t,me){const a0=+me.cloud.at0||0;
   try{const p=await FBX.get(t,"players/"+me.cloud.id);if(isTomb(p)&&+String(p.updated).slice(1)>a0)return true;if(p&&/^M/.test(String(p.updated||"")))cloudApplyM(me,p)}catch(e){}
   try{const r=await FBX.get(t,"removed/"+me.cloud.id);return !!(r&&+r.t>a0)}catch(e){return false}}
+function phThumb(p){return new Promise(res=>{try{if(!p)return res("");if(window.__phK===p)return res(window.__phV||"");const im=new Image();im.onload=()=>{try{const n=96,c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d"),m=Math.min(im.width,im.height);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);window.__phK=p;window.__phV=c.toDataURL("image/jpeg",.7);res(window.__phV)}catch(e){res("")}};im.onerror=()=>res("");im.src=p}catch(e){res("")}})}
 async function cloudPush(){if(!CLOUD||!S.cloud||!S.cloud.id)return;clearTimeout(cloudT);cloudT=null;
   CST.busy=true;updCloud();const me=S;
   try{const t=await CLOUD.anon();
     if(await cloudRemoved(t,me)){CST={busy:false,err:"",at:0};cloudGone(me);return}
-    await FBX.set(t,"players/"+me.cloud.id,{name:me.name||"",summary:JSON.stringify(Object.assign(masterData(),{pin:(me.cloud&&me.cloud.pin)||""})),data:JSON.stringify(me),updated:String(Date.now())});
+    await FBX.set(t,"players/"+me.cloud.id,{name:me.name||"",summary:JSON.stringify(Object.assign(masterData(),{pin:(me.cloud&&me.cloud.pin)||"",ph:await phThumb(me.photo)})),data:JSON.stringify(me),updated:String(Date.now())});
     CST={busy:false,err:"",at:Date.now()};try{FBX.rt.notify(()=>CLOUD.anon(),"up/"+me.cloud.id)}catch(e){}}catch(e){CST={busy:false,err:e.code||"ERR",at:CST.at}}
   updCloud()}
 function cloudSoon(){if(!CLOUD||!S.cloud)return;clearTimeout(cloudT);cloudT=setTimeout(cloudPush,1500)}
