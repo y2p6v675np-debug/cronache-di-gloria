@@ -1671,6 +1671,7 @@ function fxOnce(n){if(S.fx&&S.fx[n]){delete S.fx[n];return true}return false}
 /* ---------- oggetti da lanciare, pergamene ---------- */
 Object.assign(FXN,{
  "Scudo Arcano":{n:"Scudo Arcano",t:2,dc:2,s:"+2 alla DC"},
+ "Furia Antica":{n:"Furia Antica",t:3,dmg:3,s:"+3 ai danni"},
  "Croce Divina":{n:"Croce Divina",t:30,dc:2,s:"+2 alla DC per la battaglia"},
  "Benedizione":{n:"Benedizione",t:2,hit:1,s:"+1 ai tiri d'attacco"},
  "Guardia Divina":{n:"Guardia Divina",t:3,s:"danni subiti −3"},
@@ -1847,6 +1848,7 @@ function weapons(){
     if(it.music){if(S.cls!=="Bardo")return;out.push({...it,name:e.name||it.name,dmg:"1d6",kind:"d",i,range:18});return}
     out.push({...it,i,range:/Arco corto|Balestra/.test(it.name)?20:/Arco/.test(it.name)?35:0});
   });
+  if(!out.length&&S.inv.some(e=>e.id==="n_guanti_del_pugile"&&e.on!==false))out.push({id:"pugni",cat:"arma",name:"Pugni (Guanti del Pugile)",dmg:"1d6",kind:"m",i:-1,range:0});
   return out;
 }
 /* ---------- dadi ---------- */
@@ -1994,13 +1996,30 @@ function dmgSheet(){showSheet(`<h2 style="text-align:center">Subisco danni</h2><
  <select id="dmT" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;font-size:16px">${DMG_T.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>
  <label class="sm" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="dmU"> L'attaccante è un non morto</label>
  <button class="btn" style="width:100%;margin-top:12px" data-act="dmgo">Applica i danni</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
-const SPW={soffio:{n:"Soffio del Drago",dmg:3,tipo:"fuoco",used:"Soffio",k:"e",note:"3 danni da fuoco in linea di vista."},trappola:{n:"Trappola",dmg:6,k:"e",note:"Il nemico che la attraversa subisce 6 danni."},bened:{n:"Benedizione Divina",used:"Benedizione Divina",k:"p",note:"+2 a un tiro a scelta dell'alleato."}};
-function spGo(key){const w=SPW[key];if(!w)return;if(w.used&&S.used[w.used]){toast("L'hai già usata oggi.");return}
+const SPW={soffio:{n:"Soffio del Drago",dmg:3,tipo:"fuoco",used:"Soffio",k:"e",note:"3 danni da fuoco in linea di vista."},trappola:{n:"Trappola",dmg:6,k:"e",note:"Il nemico che la attraversa subisce 6 danni."},bened:{n:"Benedizione Divina",used:"Benedizione Divina",k:"p",note:"+2 a un tiro a scelta dell'alleato."},
+ passo:{n:"Passo d'Ombra",used:"Ciondolo 3",note:"Ti sposti di colpo fino a 10 m, senza provocare attacchi."},
+ voce:{n:"Voce del Comando",used:"Ciondolo 4",k:"e",cond:"Stordito",note:"Il nemico salta il suo prossimo turno."},
+ fiamma:{n:"Fiamma Viva",usedB:"p6",dmgx:"1d6",tipo:"fuoco",self:1,note:"Aggiungi questi danni da fuoco al tuo prossimo colpo."},
+ alba:{n:"Benedizione dell'Alba",used:"Ciondolo 9",k:"p",healx:"1d8+2",note:"Cura 1d8+2 PV."},
+ eco:{n:"Eco Arcana",used:"Ciondolo 12",note:"Rilanci l'ultimo incantesimo senza spendere la carica."},
+ furia:{n:"Furia Antica",used:"Ciondolo 13",fx:"Furia Antica",note:"+3 ai danni per 3 turni."},
+ gelido:{n:"Tocco Gelido",usedB:"p15",k:"e",cond:"Afferrato",note:"Il nemico colpito non può muoversi nel suo prossimo turno."},
+ stella:{n:"Stella Cadente",used:"Ciondolo 19",dmgx:"1d6",area:1,k:"e",note:"1d6 danni a tutti i nemici entro 5 m."}};
+function spRoll(x){const m=String(x).match(/^(\d*)d(\d+)(?:\+(\d+))?$/);if(!m)return {t:+x||0,txt:String(x)};const n=+m[1]||1,f=+m[2],L=[];for(let i=0;i<n;i++)L.push(1+Math.floor(Math.random()*f));return {t:L.reduce((a,b)=>a+b,0)+(+m[3]||0),txt:L.join(" + ")+(m[3]?" + "+m[3]:"")}}
+function spGo(key){const w=SPW[key];if(!w)return;if(w.used&&S.used[w.used]){toast("L'hai già usata oggi.");return}if(w.usedB&&(S.pwB||{})[w.usedB]){toast("L'hai già usata in questa battaglia.");return}
+  if(!w.k){spFire(key,null);return}
   const me=S.cloud&&S.cloud.id,lst=btOn()?(w.k==="e"?(S.bt.en||[]).map(x=>({k:"e",id:x.id,n:x.n})):(S.bt.pl||[]).filter(x=>x.cid!==me).map(x=>({k:"p",id:x.cid,n:x.n}))):[];
-  showSheet(`<h2 style="text-align:center">${esc(w.n)}</h2><p class="sm mut" style="text-align:center">${w.k==="e"?"Su chi lo usi?":"Chi benedici?"}</p>${lst.map(x=>`<button class="btn" style="width:100%;margin-top:8px" data-act="spfire" data-w="${key}" data-tk="${x.k}" data-ti="${esc(x.id)}" data-tn="${esc(x.n)}">${esc(x.n)}</button>`).join("")}<button class="btn sec" style="width:100%;margin-top:8px" data-act="spfire" data-w="${key}">${lst.length?"Nessun bersaglio nell'elenco":"Usalo"}</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
-function spFire(key,tg){const w=SPW[key];if(!w)return;if(w.used){S.used[w.used]=true}
-  S.ev={id:Date.now(),item:w.n,dmg:w.dmg||0,tipo:w.tipo||"",heal:0,cond:"",area:0,note:w.note||"",tg:tg?{k:tg.k,id:tg.id,n:tg.n}:null,fxn:null};save();render(1);vib(20);
-  showSheet(`<h2 style="text-align:center">${esc(w.n)}</h2><div class="note">${w.dmg?`<b style="font-size:30px">${w.dmg}</b> danni${w.tipo?" da "+esc(w.tipo):""} <span class="xs">(danno fisso, senza tirare)</span>`:esc(w.note)}${tg?`<div class="sm">${esc(tg.n)}</div>`:""}</div><p class="xs mut" style="text-align:center">Il Master applica l'effetto.</p><button class="btn" style="width:100%;margin-top:12px" data-act="close">Fatto</button>`)}
+  showSheet(`<h2 style="text-align:center">${esc(w.n)}</h2><p class="sm mut" style="text-align:center">${w.k==="e"?"Su chi lo usi?":"Chi benedici o curi?"}</p>${w.healx?`<button class="btn" style="width:100%;margin-top:8px" data-act="spfire" data-w="${key}">Me stesso</button>`:""}${lst.map(x=>`<button class="btn" style="width:100%;margin-top:8px" data-act="spfire" data-w="${key}" data-tk="${x.k}" data-ti="${esc(x.id)}" data-tn="${esc(x.n)}">${esc(x.n)}</button>`).join("")}${w.healx?"":`<button class="btn sec" style="width:100%;margin-top:8px" data-act="spfire" data-w="${key}">${lst.length?"Nessun bersaglio nell'elenco":"Usalo"}</button>`}<button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function spFire(key,tg){const w=SPW[key];if(!w)return;if(w.used){S.used[w.used]=true}if(w.usedB){S.pwB=S.pwB||{};S.pwB[w.usedB]=1}
+  const r=w.dmgx?spRoll(w.dmgx):(w.dmg?{t:w.dmg,txt:"danno fisso"}:null),h=w.healx?spRoll(w.healx):null,self=!tg&&(w.healx||w.self);let L="";
+  if(h&&!tg){const o=pvNow();S.pvNow=Math.min(C.pvMax,o+h.t);L+=`<div class="note">Ti curi: <b style="font-size:26px">+${S.pvNow-o}</b> PV <span class="xs">(${esc(h.txt)})</span></div>`}
+  if(w.fx){try{xfxPut(w.fx)}catch(_e){}L+=`<div class="note"><b>${esc(w.fx)}</b>: ${esc(FXN[w.fx].s)}.</div>`}
+  if(r)L+=`<div class="note"><b style="font-size:30px">${r.t}</b> danni${w.tipo?" da "+esc(w.tipo):""} <span class="xs">(${esc(r.txt)})</span>${tg?`<div class="sm">${esc(tg.n)}</div>`:""}</div>`;
+  if(w.cond&&tg)L+=`<div class="note">${esc(tg.n)}: <b>${esc(w.cond.toLowerCase())}</b></div>`;
+  if(h&&tg)L+=`<div class="note">${esc(tg.n)} recupera <b style="font-size:26px">${h.t}</b> PV <span class="xs">(${esc(h.txt)})</span></div>`;
+  if(!L)L=`<div class="note">${esc(w.note||"")}</div>`;else if(w.note)L+=`<p class="sm mut">${esc(w.note)}</p>`;
+  S.ev={id:Date.now(),item:w.n,dmg:(r&&!self)?r.t:0,tipo:w.tipo||"",heal:(h&&tg)?h.t:0,cond:tg?(w.cond||""):"",area:w.area?1:0,note:w.note||"",tg:tg?{k:tg.k,id:tg.id,n:tg.n}:null,fxn:null};save();render(1);vib(20);
+  showSheet(`<h2 style="text-align:center">${esc(w.n)}</h2>${L}<p class="xs mut" style="text-align:center">${tg||w.area?"Il Master applica l'effetto.":""}</p><button class="btn" style="width:100%;margin-top:12px" data-act="close">Fatto</button>`)}
 function luckRoll(nm){const r=1+Math.floor(Math.random()*20);try{DiceFX.burst(innerWidth/2,innerHeight*.4,60,DiceFX.GOLD,5)}catch(_e){}showSheet(`<h2 style="text-align:center">${esc(nm)}</h2><p class="sm mut" style="text-align:center">Nuovo tiro di dado</p><div class="big" style="text-align:center">${r}</div><button class="btn" style="width:100%;margin-top:12px" data-act="close">Fatto</button>`);return r}
 function dmgAbOk(n){return C.abs.includes(n)&&!S.used[n]}
 function dmgGates(Q){const G=[];
@@ -2088,7 +2107,7 @@ const ICON={lib:'<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M4 20l7-2 8-8-5-
  reg:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg>'};
 const isCaster=()=>["Mago","Chierico"].includes(S.cls);
 function papGo(me){if(me!==S)return;const b=me.bt;if(!b||!b.pap||!b.go||me.papGo===b.go)return;me.papGo=b.go;if(Date.now()-(b.t||0)>6e5)return;setTimeout(()=>{try{window.__scnHide=1;scnRender();go("lib");vib([60,40,90]);toast("Lo scontro è iniziato.")}catch(e){}},400)}
-function papEnd(me){if(me!==S)return;const e=me.bt&&me.bt.end;if(!e||!e.id||me.endSeen===e.id)return;me.endSeen=e.id;if(Date.now()-e.id>6e5)return;setTimeout(()=>{try{endFx(e.w)}catch(x){}try{const hm=itHeal({o_rigen:3,n_anello_della_rigenerazione_maggiore:5},"Rigenerazione:");if(hm){save();render(1);toast(hm.trim())}}catch(x){}try{S.orcU=0;if(S.ira>0||S.orc>0){S.ira=0;S.orc=0;save();render(1)}}catch(x){}try{if(S.tab==="lib"||S.tab==="scc"||S.tab==="scd"){window.__scnHide=1;go("eroe")}}catch(x){}},300)}
+function papEnd(me){if(me!==S)return;const e=me.bt&&me.bt.end;if(!e||!e.id||me.endSeen===e.id)return;me.endSeen=e.id;if(Date.now()-e.id>6e5)return;setTimeout(()=>{try{endFx(e.w)}catch(x){}try{const hm=itHeal({o_rigen:3,n_anello_della_rigenerazione_maggiore:5},"Rigenerazione:");if(hm){save();render(1);toast(hm.trim())}}catch(x){}try{S.orcU=0;S.pwB={};if(S.ira>0||S.orc>0){S.ira=0;S.orc=0;save();render(1)}}catch(x){}try{if(S.tab==="lib"||S.tab==="scc"||S.tab==="scd"){window.__scnHide=1;go("eroe")}}catch(x){}},300)}
 function endFx(w){const old=document.getElementById("endfx");if(old)old.remove();const win=w==="p";
   if(!document.getElementById("endfxcss")){const st=document.createElement("style");st.id="endfxcss";st.textContent="#endfx{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;animation:efin .6s ease both}#endfx.win{background:radial-gradient(circle at 50% 40%,#f6d77a 0%,#b8862a 45%,#2a1d06 100%)}#endfx.lose{background:radial-gradient(circle at 50% 40%,#4a2a2e 0%,#1b1114 60%,#08080a 100%)}#endfx b{display:block;font:700 46px var(--display,serif);letter-spacing:.12em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.5);animation:efpop .9s cubic-bezier(.2,1.4,.4,1) both}#endfx.lose b{color:#d9b8b8;font-size:40px}#endfx i{display:block;margin-top:14px;font:500 17px var(--body,sans-serif);font-style:normal;color:rgba(255,255,255,.85)}#endfx small{display:block;margin-top:34px;font:500 13px var(--body,sans-serif);color:rgba(255,255,255,.6)}@keyframes efin{from{opacity:0}to{opacity:1}}@keyframes efpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}";document.head.appendChild(st)}
   const d=document.createElement("div");d.id="endfx";d.className=win?"win":"lose";d.innerHTML="<div><b>"+(win?"VITTORIA":"SCONFITTA")+"</b><i>"+(win?"I giocatori hanno vinto lo scontro.":"I nemici hanno vinto lo scontro.")+"</i><small>Tocca per chiudere</small></div>";
@@ -2276,7 +2295,7 @@ const MXB=s=>`<div class="note" style="margin-top:6px;border-color:var(--brass)"
 function mxRow(e,i){const t=MXI[e.id];if(!t)return"";
   if(t==="d20"){if(e.pw){const p=MXP[e.pw-1],one=e.pw===11||e.pw===20;
       if(e.pwU)return MXB(`<b>Potere (${e.pw}): ${esc(p[0])}</b><br><b>ESAURITO</b>: il Ciondolo è ora una collana normale.`);
-      return MXB(`<b>Potere (${e.pw}): ${esc(p[0])}</b><br>${esc(p[1])}`+(e.pw===20?`<br><button class="btn sm" style="margin-top:6px" data-act="pwuse" data-i="${i}">Usa il potere (un solo uso)</button>`:e.pw===11?`<br><span class="xs mut">Scatta da sola quando scendi a 0 Punti Vita.</span>`:""))}
+      return MXB(`<b>Potere (${e.pw}): ${esc(p[0])}</b><br>${esc(p[1])}`+(({3:"passo",4:"voce",6:"fiamma",9:"alba",12:"eco",13:"furia",15:"gelido",19:"stella"})[e.pw]?`<br><button class="btn sm" style="margin-top:6px" data-act="spgo" data-w="${({3:"passo",4:"voce",6:"fiamma",9:"alba",12:"eco",13:"furia",15:"gelido",19:"stella"})[e.pw]}">Usa il potere</button>`:e.pw===16?`<br><button class="btn sm" style="margin-top:6px" data-act="luck">Ritira un d20 (tieni il migliore)</button>`:e.pw===20?`<br><button class="btn sm" style="margin-top:6px" data-act="pwuse" data-i="${i}">Usa il potere (un solo uso)</button>`:e.pw===11?`<br><span class="xs mut">Scatta da sola quando scendi a 0 Punti Vita.</span>`:""))}
     return `<button class="btn sm" style="margin-top:6px" data-act="mxroll" data-i="${i}">Scopri il potere (d20)</button>`}
   if(t==="mq"){if(e.note)return MXB(`<b>Deciso dal Master</b><br>${esc(e.note)}`);
     if(e.mqw)return MXB("Il Master sta decidendo cosa succede…");
