@@ -1672,6 +1672,7 @@ Object.assign(FXN,{
  "Immunità ai Suoni Magici":{n:"Immunità ai Suoni Magici",t:3,s:"immune ai suoni magici"}
 });
 const ITX={
+ o_fulmine:{k:"e",dmg:"6",tipo:"elettrico"}, o_gelo:{k:"e",dmg:"5",tipo:"ghiaccio"}, n_bastone_del_fulmine:{k:"e",dmg:"10",tipo:"elettrico"}, n_olio_infiammabile:{th:1,k:"e",dmg:"2",tipo:"fuoco"},
  n_fiala_dacido:{th:1,k:"e",dmg:"2",tipo:"acido"},
  n_fiala_di_acqua_santa:{th:1,k:"e",dmg:"1d4",note:"Colpisce solo i non morti."},
  n_fiala_del_gelo:{th:1,k:"e",dmg:"3",tipo:"ghiaccio",cond:"Rallentato"},
@@ -1763,11 +1764,13 @@ function calc(){
   for(let L=3;L<=lvl;L+=2){const sl=S.slots[L];if(!sl)continue;
     if(sl.t==="a"){const ad=ABIL.find(x=>x.n===sl.ab);if(ad&&(ad.c.includes("Tutti")||ad.c.includes(S.cls)))abs.push(sl.ab)}
     else (sl.pts||[]).forEach(k=>{if(k)adv[k]=(adv[k]||0)+1});}
-  const ib={prot:0,for:0,des:0,int:0,car:0,vel:0,cos:0,spell:0,dmgM:0,init:0,dr:0,furt:0,hitAll:0};
+  const ib={sk:{},prot:0,for:0,des:0,int:0,car:0,vel:0,cos:0,spell:0,dmgM:0,init:0,dr:0,furt:0,hitAll:0};
   S.inv.forEach(e=>{const it=itm(e);if(e.on===false)return;
     if(it.bonus){for(const k in it.bonus){const v=(it.vary===k&&e.val!=null)?e.val:it.bonus[k]*(e.qty||1);ib[k]=(ib[k]||0)+v}}
     if(it.cat==="abito"&&!it.bonus){/* prot gestita sotto */}
   });
+  const ITP={n_cintura_della_resistenza:{pvx:3},n_medaglione_vitale:{pvx:5},n_collana_del_vigore:{pvx:10},n_mantello_dellelfo:{furt:3},n_mantello_della_notte:{furt:3},m_cappello:{sk:{Intimidazione:2}},n_elmo_del_falco:{sk:{Investigazione:2}},n_lente_dingrandimento:{sk:{Investigazione:1}},n_bussola_del_nord_perfetto:{sk:{Sopravvivenza:2}},n_strumenti_da_artigiano:{sk:{Artigianato:2}}};
+  S.inv.forEach(e=>{if(e.on===false)return;const p=ITP[e.id];if(!p)return;for(const k in p){if(k==="sk"){for(const s in p.sk)ib.sk[s]=(ib.sk[s]||0)+p.sk[s]}else ib[k]=(ib[k]||0)+p[k]}});
   S.inv.forEach(e=>{if(e.id==="m_ciondolo"&&e.on!==false&&e.pw&&!e.pwU){const p=e.pw;if(p===7)ib.prot+=1;if(p===8)ib.vel+=2;if(p===2)ib.pvx=5;if(p===5)ib.hitD=2}});
   const st={};
   STATS.forEach(([k])=>{
@@ -1821,7 +1824,9 @@ function dmgWhy(w,chg){const p=[];if(chg)p.push("Carica +2");let k=0;
   if(S.cls==="Bardo"&&w.music&&C.abs.includes("Ispirazione Bardica")){p.push("Ispirazione +1");k+=1}
   if(S.lamaF&&S.lamaF===actKey()){p.push("Lama +2");k+=2}
   const rest=dmgBonus(w)-k;if(rest)p.push((rest>0?"+":"")+rest+" da arma, oggetti o effetti");return p.join(" · ")}
-function turnEnded(){let m="";if(S.ira>0){S.ira--;m+=S.ira>0?"Ira: restano "+S.ira+(S.ira===1?" turno. ":" turni. "):"L'Ira è finita. "}
+function orcAuto(){if(S.race!=="Orco"||S.orc>0||S.orcU)return;if(!(papOn()||btOn()))return;S.orc=2;S.orcU=1;save();try{toast("Furia dell'Orco attiva: +1 ai danni per 2 turni.")}catch(e){}}
+function itHeal(ids,txt){let n=0;(S.inv||[]).forEach(e=>{if(e.on===false)return;if(ids[e.id])n+=ids[e.id]});if(!n)return "";C=calc();const a=pvNow(),b=Math.min(C.pvMax,a+n);if(b<=a)return "";S.pvNow=b;return txt+" +"+(b-a)+" PV. "}
+function turnEnded(){let m="";if(papOn()||btOn())m+=itHeal({o_vigore:1},"Vigore:");if(S.ira>0){S.ira--;m+=S.ira>0?"Ira: restano "+S.ira+(S.ira===1?" turno. ":" turni. "):"L'Ira è finita. "}
   if(S.race==="Orco"&&S.orc>0){S.orc--;m+=S.orc>0?"Furia dell'Orco: resta "+S.orc+" turno.":"La Furia dell'Orco è finita."}
   if(m){save();render(1);try{toast(m.trim())}catch(e){}}}
 function turnTick(){const cur=(S.bt&&S.bt.cur)||"";if(cur!==myId())window.__tk=null;if(window.__lastCur&&window.__lastCur===myId()&&cur!==myId())turnEnded();window.__lastCur=cur}
@@ -1927,6 +1932,7 @@ function skillMod(sk){
   if(C.race.allProve){m+=1;notes.push("Adattabilità +1")}
   if(C.race.skill){m+=1;notes.push("Conoscenza +1")}
   if(S.cls==="Ranger"&&["Natura","Sopravvivenza"].includes(n)){m+=3;notes.push("Legame con la natura +3")}
+  if(C.ib.sk&&C.ib.sk[n]){m+=C.ib.sk[n];notes.push("Oggetti +"+C.ib.sk[n])}
   return {m,best,notes};
 }
 function rollSkill(i){
@@ -1943,13 +1949,13 @@ function furt(){
   return {m,best:"des",notes};
 }
 function rollAttack(i){
-  const w=weapons().find(x=>x.i===i);if(!w)return;
+  const w=weapons().find(x=>x.i===i);if(!w)return;orcAuto();
   const hb=hitBonus(w),db=dmgBonus(w);
   const dmgExpr=w.dmg+(db?(db>0?"+":"-")+Math.abs(db):"");
   doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:S.tdc,sub:(S.cond&&S.cond.Accecato?"accecato: −3 a colpire":hb?"bonus a colpire":"nessun bonus a colpire"),dmg:{expr:dmgExpr,label:"Danni"}});
 }
 function rollAttackBt(i,tg,g,need){
-  const w=weapons().find(x=>x.i===i);if(!w)return;if(/Arco|Balestra/.test(w.name)){const a0=ammoQ();if(a0!==null){if(a0<=0){toast("Non hai più frecce: cambia arma.");return}S.am=a0-1;save()}}
+  const w=weapons().find(x=>x.i===i);if(!w)return;orcAuto();if(/Arco|Balestra/.test(w.name)){const a0=ammoQ();if(a0!==null){if(a0<=0){toast("Non hai più frecce: cambia arma.");return}S.am=a0-1;save()}}
   const hb=hitBonus(w),db=dmgBonus(w);
   const dmgExpr=w.dmg+(db?(db>0?"+":"-")+Math.abs(db):"");
   doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:null,sub:"contro "+tg.n+(g&&g.al?" · svantaggio (alleato in mischia)":"")+(tg.rp===1?" · svantaggio (bersaglio al riparo)":"")+(S.cond&&S.cond.Accecato?" · accecato: −3":""),dis:(g&&g.al)||tg.rp===1?1:0,al:g&&g.al?1:0,rp:tg.rp===1?1:0,dmg:{expr:dmgExpr,label:"Danni"},bt:{tg,w:w.name,wi:i,d:g&&g.d!=null?g.d:null,mv:need||0}});
@@ -1976,7 +1982,7 @@ function setPV(v){const _p=S.pvNow;if(v<=0&&rinasc())v=1;S.pvNow=Math.max(0,Math
 function rest(t){
   if(t==="l"&&!window.__RQGO&&rqNeed()){rqAsk();return}
   const n=pvNow();
-  if(t==="l"){S.immVen=0;S.recUsed=0;S.lr=(S.lr|0)+1;xReset(0);try{fxPulse("dawn")}catch(_e){}S.fx={};S.fxSeen=0;S.pvNow=C.pvMax;S.used={};S.ira=0;S.orc=0;S.dev=0;S.mp=0;if(calOk(S.date)){S.date=calNext(S.date);const _f=calFesta(S.date);toast("Riposo lungo: PV e abilità ripristinati. Oggi è il "+calTxt(S.date)+(_f?" · "+_f:""))}else toast("Riposo lungo: PV e abilità ripristinati")}
+  if(t==="l"){S.immVen=0;S.recUsed=0;S.lr=(S.lr|0)+1;xReset(0);try{fxPulse("dawn")}catch(_e){}S.fx={};S.fxSeen=0;S.pvNow=C.pvMax;S.used={};S.ira=0;S.orc=0;S.orcU=0;S.dev=0;S.mp=0;if(calOk(S.date)){S.date=calNext(S.date);const _f=calFesta(S.date);toast("Riposo lungo: PV e abilità ripristinati. Oggi è il "+calTxt(S.date)+(_f?" · "+_f:""))}else toast("Riposo lungo: PV e abilità ripristinati")}
   else{try{snd("rest")}catch(_e){}const ex=C.abs.includes("Recupero Rapido")?2:0;S.pvNow=Math.min(C.pvMax,n*2+ex);toast(`Riposo breve: +${S.pvNow-n} PV${ex?" (Recupero Rapido +2)":""}`)}
   save();render();pvSheet();
 }
@@ -2018,7 +2024,7 @@ const ICON={lib:'<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M4 20l7-2 8-8-5-
  reg:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg>'};
 const isCaster=()=>["Mago","Chierico"].includes(S.cls);
 function papGo(me){if(me!==S)return;const b=me.bt;if(!b||!b.pap||!b.go||me.papGo===b.go)return;me.papGo=b.go;if(Date.now()-(b.t||0)>6e5)return;setTimeout(()=>{try{window.__scnHide=1;scnRender();go("lib");vib([60,40,90]);toast("Lo scontro è iniziato.")}catch(e){}},400)}
-function papEnd(me){if(me!==S)return;const e=me.bt&&me.bt.end;if(!e||!e.id||me.endSeen===e.id)return;me.endSeen=e.id;if(Date.now()-e.id>6e5)return;setTimeout(()=>{try{endFx(e.w)}catch(x){}try{if(S.ira>0||S.orc>0){S.ira=0;S.orc=0;save();render(1)}}catch(x){}try{if(S.tab==="lib"||S.tab==="scc"||S.tab==="scd"){window.__scnHide=1;go("eroe")}}catch(x){}},300)}
+function papEnd(me){if(me!==S)return;const e=me.bt&&me.bt.end;if(!e||!e.id||me.endSeen===e.id)return;me.endSeen=e.id;if(Date.now()-e.id>6e5)return;setTimeout(()=>{try{endFx(e.w)}catch(x){}try{const hm=itHeal({o_rigen:3,n_anello_della_rigenerazione_maggiore:5},"Rigenerazione:");if(hm){save();render(1);toast(hm.trim())}}catch(x){}try{S.orcU=0;if(S.ira>0||S.orc>0){S.ira=0;S.orc=0;save();render(1)}}catch(x){}try{if(S.tab==="lib"||S.tab==="scc"||S.tab==="scd"){window.__scnHide=1;go("eroe")}}catch(x){}},300)}
 function endFx(w){const old=document.getElementById("endfx");if(old)old.remove();const win=w==="p";
   if(!document.getElementById("endfxcss")){const st=document.createElement("style");st.id="endfxcss";st.textContent="#endfx{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;animation:efin .6s ease both}#endfx.win{background:radial-gradient(circle at 50% 40%,#f6d77a 0%,#b8862a 45%,#2a1d06 100%)}#endfx.lose{background:radial-gradient(circle at 50% 40%,#4a2a2e 0%,#1b1114 60%,#08080a 100%)}#endfx b{display:block;font:700 46px var(--display,serif);letter-spacing:.12em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.5);animation:efpop .9s cubic-bezier(.2,1.4,.4,1) both}#endfx.lose b{color:#d9b8b8;font-size:40px}#endfx i{display:block;margin-top:14px;font:500 17px var(--body,sans-serif);font-style:normal;color:rgba(255,255,255,.85)}#endfx small{display:block;margin-top:34px;font:500 13px var(--body,sans-serif);color:rgba(255,255,255,.6)}@keyframes efin{from{opacity:0}to{opacity:1}}@keyframes efpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}";document.head.appendChild(st)}
   const d=document.createElement("div");d.id="endfx";d.className=win?"win":"lose";d.innerHTML="<div><b>"+(win?"VITTORIA":"SCONFITTA")+"</b><i>"+(win?"I giocatori hanno vinto lo scontro.":"I nemici hanno vinto lo scontro.")+"</i><small>Tocca per chiudere</small></div>";
@@ -2453,7 +2459,7 @@ function act(a,el,ev){
   case "handtake":closeSheet();takeHand(num(d.i),true);break;
   case "scnna":toast((d.n||"Questo scontro")+": attualmente non disponibile.");break
   case "libgo":go("lib");break
-  case "libhit":{const w=weapons().find(x=>x.i===num(d.i));if(!w)break;if(libPapOn()){if(d.tg==null){libPick(w);break}closeSheet();if(!libTg().some(e=>String(e.id)===String(d.tg))){toast("Quel nemico non è più in vista.");break}}if(/Arco|Balestra/.test(w.name)){const a0=ammoQ();if(a0!==null){if(a0<=0){toast("Non hai più frecce: cambia arma.");break}S.am=a0-1;save()}}const r=rnd(20),hb=hitBonus(w);window.__lib={t:w.name+" · tiro per colpire",v:r+hb,x:`d20 ${r}${hb?(hb>0?" + ":" − ")+Math.abs(hb):""}${r===20?" · <b>20 naturale</b>":r===1?" · <b>1 naturale</b>":""}`,crit:r===20,w:w.name};vib(10);window.__libK="libhit";window.__libI=w.i;FXR.simple({title:w.name+" · tiro per colpire",r:{total:r+hb,txt:"d20 "+r+(hb?(hb>0?" + ":" − ")+Math.abs(hb):""),dice:[{f:20,v:r}]},note:r===20?"20 naturale: danno doppio":r===1?"1 naturale":"",again:libPapOn()?"":"libredo"});libSent(w,r,hb,d.tg);render(1);break}
+  case "libhit":{const w=weapons().find(x=>x.i===num(d.i));if(!w)break;orcAuto();if(libPapOn()){if(d.tg==null){libPick(w);break}closeSheet();if(!libTg().some(e=>String(e.id)===String(d.tg))){toast("Quel nemico non è più in vista.");break}}if(/Arco|Balestra/.test(w.name)){const a0=ammoQ();if(a0!==null){if(a0<=0){toast("Non hai più frecce: cambia arma.");break}S.am=a0-1;save()}}const r=rnd(20),hb=hitBonus(w);window.__lib={t:w.name+" · tiro per colpire",v:r+hb,x:`d20 ${r}${hb?(hb>0?" + ":" − ")+Math.abs(hb):""}${r===20?" · <b>20 naturale</b>":r===1?" · <b>1 naturale</b>":""}`,crit:r===20,w:w.name};vib(10);window.__libK="libhit";window.__libI=w.i;FXR.simple({title:w.name+" · tiro per colpire",r:{total:r+hb,txt:"d20 "+r+(hb?(hb>0?" + ":" − ")+Math.abs(hb):""),dice:[{f:20,v:r}]},note:r===20?"20 naturale: danno doppio":r===1?"1 naturale":"",again:libPapOn()?"":"libredo"});libSent(w,r,hb,d.tg);render(1);break}
   case "rqyes":{const q=window.__RQA;closeSheet();if(!q)break;cbPut({k:"rok",x:q.id,y:1});toast("Confermato: aspetto gli altri.");break}
   case "rqno2":{const q=window.__RQA;closeSheet();if(!q)break;cbPut({k:"rok",x:q.id,y:0});break}
   case "rqno":{const q=window.__RQS;closeSheet();if(!q)break;cbPut({k:"rok",x:q.id,y:0});window.__RQS=null;break}
@@ -3718,7 +3724,7 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
 function masterData(){
   C=calc();const it=x=>ITEMS[x.id]||{};
   const d={v:1,t:Date.now(),cn:S.cond||{},iv:S.immVen?1:0,ev:S.ev||null,cb:S.cb||null,bo:btOn()?1:0,ac:btOn()&&isMine()?{k:bk(),a:actDone()||"",t:S.act&&S.act.key===actKey()&&S.act.atk?1:0}:null,ca:(S.inv||[]).map(e=>{const x=xInfo(itm(e));return x&&x.ch?{id:e.id,n:itm(e).name,c:e.ch==null?x.ch:e.ch,m:x.ch}:null}).filter(o=>o&&o.c<o.m),fx:Object.fromEntries(fxList().map(n=>[n,{t:S.fx[n].t,s:FXN[n].s}])),n:S.name||"Senza nome",r:S.race,c:S.cls,sx:S.sex||"m",l:C.lvl,from:S.start||"",
-    pv:[pvNow(),C.pvMax],dc:C.prot,vel:C.vel,g:S.gold|0,
+    pv:[pvNow(),C.pvMax],dc:C.prot,da:(C.armor?C.armor.prot:0)+(C.shield?C.shield.prot:0)+(C.abito?C.abito.prot:0),vel:C.vel,g:S.gold|0,
     st:STATS.map(([k,nm])=>[nm,shownStat(k),C.st[k].mod]),
     w:weapons().map(x=>[x.name,x.dmg,hitBonus(x),dmgBonus(x),x.kind==="d"?(x.range||0):-1]),
     inv:(S.inv||[]).map(x=>[it(x).name||x.id,x.qty||1,x.on?1:0,it(x).code||""]),
