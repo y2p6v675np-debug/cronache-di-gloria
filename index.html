@@ -1310,7 +1310,7 @@ function snd(k){
       case"staff":tone(147,0,1.6,"sine",.2,150);tone(294,.05,1.4,"triangle",.1);bell(880,.1,.1);noise(0,.3,.08,500,2500,"bandpass",2);break;
       case"mail":for(let i=0;i<12;i++)noise(i*.035+Math.random()*.02,.06,.16,2000+Math.random()*3000,1200,"bandpass",4);tone(160,0,.3,"square",.08,110);break;
       case"ringb":bell(2093,0,.12);bell(2637,.12,.1);break;
-      case"coin":{let t=0,v=.1;for(let i=0;i<8;i++){const f=2600+Math.random()*1900;tone(f,t,.24,"sine",v);tone(f*1.504,t,.17,"sine",v*.7);tone(f*2.38,t,.1,"sine",v*.45);tone(f*3.1,t,.05,"sine",v*.25);noise(t,.03,v*1.5,7000,4000,"highpass",1);t+=.15*Math.pow(.76,i)+.02+Math.random()*.02;v*=.84}tone(150,0,.12,"sine",.07,90);break}
+      case"coin":window.__coinFx(a,T);break;
       case"boss":tone(55,0,2.2,"sawtooth",.28,40);tone(82,.05,2.2,"sawtooth",.2,55);noise(0,1.6,.25,200,60,"lowpass",.7);tone(110,.6,1.6,"square",.08,70);break;
       case"tick":tone(900,0,.05,"square",.05);break;
       case"ding":bell(1568,0,.14);bell(2093,.16,.1);break;
@@ -1852,6 +1852,13 @@ let LR=null,toastT;
 /* ===== suoni dell'interfaccia: tocchi, interruttori, finestre, monete ===== */
 (function(){
   let ac=null,lastT=0;const on=()=>{try{return typeof sndOn==="function"?sndOn():true}catch(e){return true}};
+  window.__coinFx=function(c,T){const sr=c.sampleRate,nb=c.createBuffer(1,Math.floor(sr*.03),sr),nd=nb.getChannelData(0);for(let j=0;j<nd.length;j++)nd[j]=(Math.random()*2-1)*Math.exp(-j/(sr*.0025));
+    const out=c.createDynamicsCompressor();out.threshold.value=-18;out.ratio.value=6;const mg=c.createGain();mg.gain.value=.9;out.connect(mg);mg.connect(c.destination);
+    const clink=(t,v,f0)=>{const rs=[1,1.47,2.19,2.83,3.9],ds=[.34,.22,.14,.09,.05],vs=[1,.75,.5,.32,.18];
+      for(let i=0;i<rs.length;i++){const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f0*rs[i]*(1+(Math.random()-.5)*.01);g.gain.setValueAtTime(0,T+t);g.gain.linearRampToValueAtTime(v*vs[i]*.16,T+t+.0012);g.gain.exponentialRampToValueAtTime(.0001,T+t+ds[i]*(.6+v));o.connect(g);g.connect(out);o.start(T+t);o.stop(T+t+ds[i]+.05)}
+      const s=c.createBufferSource();s.buffer=nb;const fl=c.createBiquadFilter();fl.type="bandpass";fl.frequency.value=f0*2.2;fl.Q.value=1.2;const g=c.createGain();g.gain.value=v*.9;s.connect(fl);fl.connect(g);g.connect(out);s.start(T+t);s.stop(T+t+.04)};
+    let t=0,v=1;const n=13;for(let i=0;i<n;i++){clink(t,v*(.55+Math.random()*.45),2300+Math.random()*2600);if(Math.random()<.45)clink(t+.012+Math.random()*.02,v*.5,2600+Math.random()*2800);t+=.07*Math.pow(.86,i)+.012+Math.random()*.045;v*=.9}
+    const th=c.createOscillator(),tg=c.createGain();th.frequency.setValueAtTime(190,T);th.frequency.exponentialRampToValueAtTime(70,T+.1);tg.gain.setValueAtTime(.0001,T);tg.gain.linearRampToValueAtTime(.12,T+.004);tg.gain.exponentialRampToValueAtTime(.0001,T+.12);th.connect(tg);tg.connect(out);th.start(T);th.stop(T+.15)};
   window.uiSnd=function(k){if(!on())return;const n=Date.now();if(k==="tap"&&n-lastT<60)return;lastT=n;
     try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();if(ac.state==="suspended")ac.resume();const T=ac.currentTime+.01;
       const tone=(f,t,d,ty,v,f2)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,T+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+t+d);g.gain.setValueAtTime(0,T+t);g.gain.linearRampToValueAtTime(v,T+t+.008);g.gain.exponentialRampToValueAtTime(.0001,T+t+d);o.connect(g);g.connect(ac.destination);o.start(T+t);o.stop(T+t+d+.03)};
@@ -1860,7 +1867,7 @@ let LR=null,toastT;
       else if(k==="open"){tone(360,0,.14,"sine",.07,640);tone(960,.06,.1,"sine",.03)}
       else if(k==="on"){tone(660,0,.08,"triangle",.08);tone(990,.06,.12,"triangle",.07)}
       else if(k==="off"){tone(660,0,.08,"triangle",.07);tone(440,.06,.12,"triangle",.06)}
-      else if(k==="coin"){let t=0,v=.1;const nb=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate),nd=nb.getChannelData(0);for(let j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;for(let i=0;i<8;i++){const f=2600+Math.random()*1900;tone(f,t,.24,"sine",v);tone(f*1.504,t,.17,"sine",v*.7);tone(f*2.38,t,.1,"sine",v*.45);tone(f*3.1,t,.05,"sine",v*.25);const s=ac.createBufferSource();s.buffer=nb;const fl=ac.createBiquadFilter();fl.type="highpass";fl.frequency.value=6000;const g=ac.createGain();g.gain.setValueAtTime(v*1.2,T+t);g.gain.exponentialRampToValueAtTime(.0001,T+t+.03);s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(T+t);s.stop(T+t+.05);t+=.15*Math.pow(.76,i)+.02+Math.random()*.02;v*=.84}tone(150,0,.12,"sine",.07,90)}
+      else if(k==="coin")window.__coinFx(ac,T);
     }catch(e){}};
   document.addEventListener("click",e=>{try{const t=e.target;if(!t||!t.closest)return;
     const a=t.closest("[data-act]");if(a&&a.dataset.act==="gold"){window.__coinT=Date.now();return}
