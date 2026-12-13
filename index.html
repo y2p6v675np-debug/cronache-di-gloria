@@ -1310,7 +1310,7 @@ function snd(k){
       case"staff":tone(147,0,1.6,"sine",.2,150);tone(294,.05,1.4,"triangle",.1);bell(880,.1,.1);noise(0,.3,.08,500,2500,"bandpass",2);break;
       case"mail":for(let i=0;i<12;i++)noise(i*.035+Math.random()*.02,.06,.16,2000+Math.random()*3000,1200,"bandpass",4);tone(160,0,.3,"square",.08,110);break;
       case"ringb":bell(2093,0,.12);bell(2637,.12,.1);break;
-      case"coin":for(let i=0;i<3;i++){tone(2200+i*350,i*.07,.18,"square",.05);tone(3300+i*420,i*.07+.03,.25,"sine",.08)}noise(0,.12,.12,6000,3000,"highpass",1);break;
+      case"coin":{let t=0,v=.1;for(let i=0;i<8;i++){const f=2600+Math.random()*1900;tone(f,t,.24,"sine",v);tone(f*1.504,t,.17,"sine",v*.7);tone(f*2.38,t,.1,"sine",v*.45);tone(f*3.1,t,.05,"sine",v*.25);noise(t,.03,v*1.5,7000,4000,"highpass",1);t+=.15*Math.pow(.76,i)+.02+Math.random()*.02;v*=.84}tone(150,0,.12,"sine",.07,90);break}
       case"boss":tone(55,0,2.2,"sawtooth",.28,40);tone(82,.05,2.2,"sawtooth",.2,55);noise(0,1.6,.25,200,60,"lowpass",.7);tone(110,.6,1.6,"square",.08,70);break;
       case"tick":tone(900,0,.05,"square",.05);break;
       case"ding":bell(1568,0,.14);bell(2093,.16,.1);break;
@@ -1860,7 +1860,7 @@ let LR=null,toastT;
       else if(k==="open"){tone(360,0,.14,"sine",.07,640);tone(960,.06,.1,"sine",.03)}
       else if(k==="on"){tone(660,0,.08,"triangle",.08);tone(990,.06,.12,"triangle",.07)}
       else if(k==="off"){tone(660,0,.08,"triangle",.07);tone(440,.06,.12,"triangle",.06)}
-      else if(k==="coin"){for(let i=0;i<3;i++){tone(2400+i*330,i*.06,.16,"square",.035);tone(3500+i*380,i*.06+.02,.22,"sine",.06)}}
+      else if(k==="coin"){let t=0,v=.1;const nb=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate),nd=nb.getChannelData(0);for(let j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;for(let i=0;i<8;i++){const f=2600+Math.random()*1900;tone(f,t,.24,"sine",v);tone(f*1.504,t,.17,"sine",v*.7);tone(f*2.38,t,.1,"sine",v*.45);tone(f*3.1,t,.05,"sine",v*.25);const s=ac.createBufferSource();s.buffer=nb;const fl=ac.createBiquadFilter();fl.type="highpass";fl.frequency.value=6000;const g=ac.createGain();g.gain.setValueAtTime(v*1.2,T+t);g.gain.exponentialRampToValueAtTime(.0001,T+t+.03);s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(T+t);s.stop(T+t+.05);t+=.15*Math.pow(.76,i)+.02+Math.random()*.02;v*=.84}tone(150,0,.12,"sine",.07,90)}
     }catch(e){}};
   document.addEventListener("click",e=>{try{const t=e.target;if(!t||!t.closest)return;
     const a=t.closest("[data-act]");if(a&&a.dataset.act==="gold"){window.__coinT=Date.now();return}
@@ -1868,7 +1868,7 @@ let LR=null,toastT;
     if(t.closest('[role="tab"]')){uiSnd("tab");return}
     if(t.closest("button,.btn,[data-act],.code")&&!t.closest("#scrim"))uiSnd("tap")}catch(_e){}},true);
   function init(){try{const s=document.getElementById("sheet");if(s){let was=s.classList.contains("on");new MutationObserver(()=>{const now=s.classList.contains("on");if(now&&!was)uiSnd("open");was=now}).observe(s,{attributes:true,attributeFilter:["class"]})}}catch(e){}
-    try{let last=null;setInterval(()=>{try{if(typeof S==="undefined"||!S||typeof S.gold!=="number")return;if(last!==null&&S.gold!==last&&Date.now()-(window.__coinT||0)>900)uiSnd("coin");last=S.gold}catch(e){}},700)}catch(e){}}
+    try{let last=null;setInterval(()=>{try{if(typeof S==="undefined"||!S||typeof S.gold!=="number")return;if(last!==null&&S.gold!==last&&Date.now()-(window.__coinT||0)>900)uiSnd("coin");last=S.gold}catch(e){}},700);let lp=null;setInterval(()=>{try{if(typeof S==="undefined"||!S||typeof S.pvNow!=="number")return;if(lp!==null&&lp>0&&S.pvNow===0&&window.__fxDead){window.__fxDead();window.__pvSync&&window.__pvSync(0)}lp=S.pvNow}catch(e){}},400)}catch(e){}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else setTimeout(init,0);
 })();
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
@@ -1970,7 +1970,7 @@ function pvSheet(){
    <button class="btn ghost" style="width:100%;margin-top:12px" data-act="close">Chiudi</button>`);
 }
 function rinasc(){const e=S.inv.find(x=>x.id==="m_ciondolo"&&x.pw===11&&!x.pwU&&x.on!==false);if(!e)return false;e.pwU=1;cbPut({k:"mxu",nm:"Ciondolo Mistico del Mago",pw:"Rinascita"});try{snd("phoenix");DiceFX.burst(innerWidth/2,innerHeight*.4,100,DiceFX.GOLD,7);vib([60,40,100])}catch(_e){}toast("Rinascita! Torni a 1 Punto Vita. Il potere si è esaurito.");return true}
-function setPV(v){if(v<=0&&rinasc())v=1;S.pvNow=Math.max(0,Math.min(C.pvMax,v));save();renderHud();const r=$("#pvr");if(r){r.value=S.pvNow;r.style.setProperty("--p",C.pvMax?S.pvNow/C.pvMax*100+"%":"0%")}document.querySelectorAll("[data-pvv]").forEach(e=>{e.textContent=S.pvNow+"/"+C.pvMax});const b=$("#pvbig");if(b)b.innerHTML=`${S.pvNow}<span class="xs mut" style="font:500 20px var(--body)"> / ${C.pvMax}</span>`}
+function setPV(v){const _p=S.pvNow;if(v<=0&&rinasc())v=1;S.pvNow=Math.max(0,Math.min(C.pvMax,v));if(_p>0&&S.pvNow===0){try{window.__fxDead&&window.__fxDead();window.__pvSync&&window.__pvSync(0)}catch(e){}}save();renderHud();const r=$("#pvr");if(r){r.value=S.pvNow;r.style.setProperty("--p",C.pvMax?S.pvNow/C.pvMax*100+"%":"0%")}document.querySelectorAll("[data-pvv]").forEach(e=>{e.textContent=S.pvNow+"/"+C.pvMax});const b=$("#pvbig");if(b)b.innerHTML=`${S.pvNow}<span class="xs mut" style="font:500 20px var(--body)"> / ${C.pvMax}</span>`}
 function rest(t){
   if(t==="l"&&!window.__RQGO&&rqNeed()){rqAsk();return}
   const n=pvNow();
@@ -2967,6 +2967,7 @@ async function cloudGet(){
     const d=document.createElement("div");d.className="fdead shk";d.setAttribute("role","alert");d.innerHTML='<div><span class="sk">☠️</span><b>Sei morto</b></div>';
     document.body.appendChild(d);try{snd("death")}catch(e){}try{navigator.vibrate&&navigator.vibrate([120,70,120,70,400])}catch(e){}
     let gone=0;const rm=()=>{if(!gone){gone=1;d.remove()}};d.addEventListener("click",()=>{if(Date.now()-__ddT>1200)rm()});setTimeout(rm,4700)}
+  window.__fxDead=function(){if(Date.now()-(window.__fdT||0)<4000)return;window.__fdT=Date.now();try{fxPulse("down")}catch(e){}try{fxDead()}catch(e){}};window.__pvSync=n=>{pv0=n};
   let pv0=null,cn0=null,me0=null;
   const rd=render;
   render=function(){const r=rd.apply(this,arguments);
