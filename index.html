@@ -3249,7 +3249,7 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
   .mapin .mp-new{position:absolute;left:0;top:0;-webkit-mask-image:radial-gradient(circle at 970px 790px,#000 calc(var(--r,-50)*1px),transparent calc(var(--r,-50)*1px + 42px));mask-image:radial-gradient(circle at 970px 790px,#000 calc(var(--r,-50)*1px),transparent calc(var(--r,-50)*1px + 42px))}
   .mapin .mp-cv{position:absolute;left:0;top:0;pointer-events:none}
   .mapin svg{position:absolute;left:0;top:0;overflow:visible}
-  .mapctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+  .mapctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}.mp-lk{position:absolute;left:8px;bottom:8px;z-index:3;padding:10px 14px;border-radius:12px;background:var(--sf);border:1px solid var(--line);font:700 13px var(--body);box-shadow:var(--shadow);color:var(--ink,inherit)}.mapbox:not(.lk){outline:3px solid #c9a227;outline-offset:-3px}.mapbox:not(.lk) .mp-lk{background:#8b5e10;color:#fff;border-color:#8b5e10}
   .mapctl button{width:40px;height:40px;border-radius:12px;background:var(--sf);border:1px solid var(--line);color:var(--ink,inherit);font:700 20px var(--body);box-shadow:var(--shadow)}
   .mp-dot{fill:#fff;stroke:#3a2a12;cursor:pointer}
   .mp-dot.n{fill:#e9dfc4;opacity:.75}
@@ -3377,7 +3377,7 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
     const W=b.clientWidth,H=b.clientHeight;if(!W||!H)return;const zmin=Math.min(W/M.w,H/M.h);
     if(!ST.z){ST.z=Math.max(W/M.w,H/M.h);ST.tx=(W-M.w*ST.z)/2;ST.ty=(H-M.h*ST.z)/2}
     ST.z=Math.max(zmin,Math.min(2.2,ST.z));
-    const mw=M.w*ST.z,mh=M.h*ST.z;b.style.touchAction=mh>H+1?"none":"pan-y";
+    const mw=M.w*ST.z,mh=M.h*ST.z;b.style.touchAction=b.classList.contains("lk")?"pan-x pan-y":(mh>H+1?"none":"pan-y");
     ST.tx=mw<=W?(W-mw)/2:Math.max(W-mw,Math.min(0,ST.tx));ST.ty=mh<=H?(H-mh)/2:Math.max(H-mh,Math.min(0,ST.ty));
     i.style.transform=`translate(${ST.tx}px,${ST.ty}px) scale(${ST.z})`;
     const s=i.querySelector("svg");if(s)s.innerHTML=overlay()}
@@ -3450,9 +3450,9 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
     mwPlay(k);setTimeout(()=>{try{side()}catch(e){}},k?5700:2700);toast(k?"Il regno di Malvag appare sulle schede dei giocatori.":"La mappa torna com'era prima.")};
   window.mwShow=function(k){if(typeof go==="function")go("mappa");setTimeout(()=>mwPlay(k),700)};
   window.mapView=function(){
-    return `<div class="mp-grid"><div><div class="mapbox scroll"><div class="mapin"><img src="map/mappa.webp" alt="Mappa del mondo di Cronache di Gloria" draggable="false">${(mwApply(),S.mw)?'<img class="mp-new" src="map/mappa-malvag.webp" alt="" draggable="false" style="--r:240">':""}<canvas class="mp-cv" width="${M.w}" height="${M.h}"></canvas><svg width="${M.w}" height="${M.h}" viewBox="0 0 ${M.w} ${M.h}"></svg></div>
-      <div class="mapctl"><button data-mpz="1.4" aria-label="Ingrandisci">+</button><button data-mpz="0.714" aria-label="Rimpicciolisci">−</button><button data-mpz="0" aria-label="Mappa intera" style="font-size:13px">Tutta</button>${ISM?`<button data-mpw="1" aria-label="Nascita del regno di Malvag" style="font-size:10px;color:#fff;background:${S.mw?"#3a4a38":"#6b2d8c"}">${S.mw?"Prima":"Malvag"}</button>`:""}${ISM?`<button data-mpv="adv" aria-label="Mostra o nascondi i consigli" aria-pressed="${ST.adv!==false}" style="background:${ST.adv!==false?"#7b3fb8":"var(--sf)"};color:${ST.adv!==false?"#fff":"inherit"};font-size:12px">Idee</button>`:""}</div></div>
-      <p class="xs mut" style="margin:6px 2px 12px">Trascina per spostarti, pizzica o usa + e − per ingrandire. Tocca un punto per sapere cos'è.</p><p class="xs mut" style="margin:-6px 2px 12px"><span class="mp-leg"><i></i>Villaggi di partenza</span>${!ISM&&typeof S!=="undefined"&&S.start?`<span class="mp-leg"><i class="h"></i>Parti da qui: <b>${E(S.start)}</b></span>`:""}</p></div>
+    return `<div class="mp-grid"><div><div class="mapbox scroll${ST.lock===false?"":" lk"}"><div class="mapin"><img src="map/mappa.webp" alt="Mappa del mondo di Cronache di Gloria" draggable="false">${(mwApply(),S.mw)?'<img class="mp-new" src="map/mappa-malvag.webp" alt="" draggable="false" style="--r:240">':""}<canvas class="mp-cv" width="${M.w}" height="${M.h}"></canvas><svg width="${M.w}" height="${M.h}" viewBox="0 0 ${M.w} ${M.h}"></svg></div>
+      <button class="mp-lk" data-mplk>${ST.lock===false?"Blocca mappa":"Muovi mappa"}</button><div class="mapctl"><button data-mpz="1.4" aria-label="Ingrandisci">+</button><button data-mpz="0.714" aria-label="Rimpicciolisci">−</button><button data-mpz="0" aria-label="Mappa intera" style="font-size:13px">Tutta</button>${ISM?`<button data-mpw="1" aria-label="Nascita del regno di Malvag" style="font-size:10px;color:#fff;background:${S.mw?"#3a4a38":"#6b2d8c"}">${S.mw?"Prima":"Malvag"}</button>`:""}${ISM?`<button data-mpv="adv" aria-label="Mostra o nascondi i consigli" aria-pressed="${ST.adv!==false}" style="background:${ST.adv!==false?"#7b3fb8":"var(--sf)"};color:${ST.adv!==false?"#fff":"inherit"};font-size:12px">Idee</button>`:""}</div></div>
+      <p class="xs mut" style="margin:6px 2px 12px">Premi «Muovi mappa» per spostarla e pizzicare. Usa + e − per ingrandire. Tocca un punto per sapere cos'è.</p><p class="xs mut" style="margin:-6px 2px 12px"><span class="mp-leg"><i></i>Villaggi di partenza</span>${!ISM&&typeof S!=="undefined"&&S.start?`<span class="mp-leg"><i class="h"></i>Parti da qui: <b>${E(S.start)}</b></span>`:""}</p></div>
       <div><div id="mp-side">${placeCard()}${routeCard()}</div>${storiaCard()}${listCard()}</div></div>`};
   function fitRoute(){const b=document.querySelector(".mapbox");if(!b||ST.route.length<2)return;let x0=1e9,y0=1e9,x1=-1,y1=-1;legs().forEach(l=>l.r.segs.forEach(sg=>sg.pts.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])})));const W=b.clientWidth,H=b.clientHeight,pad=110,z=Math.min(2.2,Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2)));ST.z=Math.max(z,Math.min(W/M.w,H/M.h));ST.tx=W/2-(x0+x1)/2*ST.z;ST.ty=H/2-(y0+y1)/2*ST.z}
   function closeBub(){ST.bub=null;const e=document.querySelector(".mp-bub");if(e)e.remove();const sv=document.querySelector(".mapin svg");if(sv)sv.innerHTML=overlay()}
@@ -3488,9 +3488,9 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
   function bind(){
     const b=document.querySelector(".mapbox"),pts=new Map();let moved=0,d0=0,z0=1,start=null;
     const stop=e=>e.stopPropagation();["touchstart","touchmove","touchend"].forEach(t=>b.addEventListener(t,stop,{passive:true}));["gesturestart","gesturechange","gesturestop"].forEach(t=>b.addEventListener(t,e=>e.preventDefault()));
-    b.addEventListener("pointerdown",e=>{if(e.target.closest(".mapctl")||e.target.closest(".mp-bub")||e.target.closest(".mp-tp"))return;ST.follow=false;b.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;start=e.target;
+    b.addEventListener("pointerdown",e=>{if(e.target.closest(".mapctl")||e.target.closest(".mp-lk")||e.target.closest(".mp-bub")||e.target.closest(".mp-tp"))return;ST.follow=false;if(!b.classList.contains("lk"))b.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;start=e.target;
       if(pts.size===2){const [a,c]=[...pts.values()];d0=Math.hypot(a[0]-c[0],a[1]-c[1]);z0=ST.z}});
-    b.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+    b.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId)||b.classList.contains("lk"))return;const p=pts.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
       if(pts.size===1){ST.tx+=dx;ST.ty+=dy;moved+=Math.abs(dx)+Math.abs(dy);if(moved>4){if(ST.bub!=null)closeBub();apply()}}
       else if(pts.size===2){const [a,c]=[...pts.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]),r=b.getBoundingClientRect();moved=99;if(d0)zoomAt(z0*d/d0/ST.z,(a[0]+c[0])/2-r.left,(a[1]+c[1])/2-r.top)}});
     const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);d0=0;
@@ -3499,11 +3499,11 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
       if(moved<8&&start){const r=b.getBoundingClientRect(),mx=(e.clientX-r.left-ST.tx)/ST.z,my=(e.clientY-r.top-ST.ty)/ST.z;let best=null,bd=34/ST.z;
         P.forEach(p=>{const d=Math.hypot(p.x-mx,p.y-my)*(p.k===2?1.6:1);if(d<bd){bd=d;best=p}});if(best){pick(best.i);side()}}};
     b.addEventListener("pointerup",up);b.addEventListener("pointercancel",e=>{pts.delete(e.pointerId)});
-    b.addEventListener("wheel",e=>{e.preventDefault();ST.follow=false;const r=b.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false})}
+    b.addEventListener("wheel",e=>{if(b.classList.contains("lk"))return;e.preventDefault();ST.follow=false;const r=b.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false})}
   document.addEventListener("click",e=>{
     const t=e.target;let b;
     if(b=t.closest("[data-advm]")){goMonster(b.dataset.advm);return}
-    if(b=t.closest("[data-mpw]")){mwToggle();return}
+    if(b=t.closest("[data-mplk]")){const m=b.closest(".mapbox"),lk=m.classList.contains("lk");m.classList.toggle("lk",!lk);ST.lock=!lk;b.textContent=lk?"Blocca mappa":"Muovi mappa";closeBub();apply();return}if(b=t.closest("[data-mpw]")){mwToggle();return}
     if(b=t.closest("[data-mpv]")){ST.adv=ST.adv===false;closeBub();const bt=document.querySelector("[data-mpv]");if(bt){bt.style.background=ST.adv!==false?"#7b3fb8":"var(--sf)";bt.style.color=ST.adv!==false?"#fff":"inherit"}apply();return}
     if(ST.bub!=null&&Date.now()-(ST.bubT||0)>350&&!t.closest(".mp-bub")){closeBub()}
     if(b=t.closest("[data-mpz]")){ST.follow=false;const f=+b.dataset.mpz;if(!f){ST.z=0.0001;apply()}else zoomAt(f);return}
