@@ -1657,6 +1657,13 @@ var FXD={
  n_pozione_di_respirare_acqua:{n:"Respirare Acqua",t:0,s:"respiri sott'acqua"},
  n_pozione_di_visione_notturna:{n:"Visione Notturna",t:0,s:"vedi al buio fino a 12 m"}
 };
+Object.assign(FXD,{
+ o_gemmares:{n:"Gemma della Resistenza",t:3,red:2,s:"danni subiti −2"},
+ o_pozres:{n:"Pozione della Resistenza",t:3,red:1,s:"danni subiti −1"},
+ o_pozforza:{n:"Pozione della Forza",t:3,dmg:2,s:"+2 ai danni"},
+ n_olio_daffilatura:{n:"Olio d'Affilatura",t:3,dmg:1,s:"+1 ai danni dell'arma"},
+ o_pozinv:{n:"Invisibilità (pozione)",t:3,s:"invisibile"},
+ o_mantombra:{n:"Mantello dell'Ombra",t:1,s:"invisibile"}});
 var FXN=Object.fromEntries(Object.values(FXD).map(x=>[x.n,x]));
 function fxSum(k){const f=(typeof S!=="undefined"&&S.fx)||{};return Object.keys(f).reduce((a,n)=>a+((FXN[n]&&FXN[n][k])||0),0)}
 function fxOnce(n){if(S.fx&&S.fx[n]){delete S.fx[n];return true}return false}
@@ -1664,6 +1671,7 @@ function fxOnce(n){if(S.fx&&S.fx[n]){delete S.fx[n];return true}return false}
 /* ---------- oggetti da lanciare, pergamene ---------- */
 Object.assign(FXN,{
  "Scudo Arcano":{n:"Scudo Arcano",t:2,dc:2,s:"+2 alla DC"},
+ "Croce Divina":{n:"Croce Divina",t:30,dc:2,s:"+2 alla DC per la battaglia"},
  "Benedizione":{n:"Benedizione",t:2,hit:1,s:"+1 ai tiri d'attacco"},
  "Guardia Divina":{n:"Guardia Divina",t:3,s:"danni subiti −3"},
  "Invisibilità":{n:"Invisibilità",t:3,s:"invisibile"},
@@ -1975,8 +1983,46 @@ function pvSheet(){
    ${n===0?`<div class="verdict ko">A 0 PV il personaggio muore</div>`:""}
    <input type="range" id="pvr" min="0" max="${m}" value="${n}" aria-label="Punti Vita attuali" style="--p:${m?n/m*100:0}%">
    <div class="grid g3" style="grid-template-columns:repeat(4,1fr);margin-top:6px">${[-5,-1,1,5].map(d=>`<button class="btn sec" data-act="pvd" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)}</button>`).join("")}</div>
-   <button class="btn ghost" style="width:100%;margin-top:12px" data-act="close">Chiudi</button>`);
+   <button class="btn" style="width:100%;margin-top:12px" data-act="dmgs">Subisco danni…</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Chiudi</button>`);
 }
+const DMG_T=[["fisico","Fisico"],["fuoco","Fuoco"],["ghiaccio","Ghiaccio"],["elettrico","Elettrico"],["magico","Magico"],["veleno","Veleno"],["altro","Altro"]];
+function dmgOwn(id){const x=ITX[id]||{};return S.inv.findIndex(e=>e.id===id&&e.on!==false&&(e.ch==null?(x.ch||1):e.ch)>0)}
+function dmgUse(id,nm,pw){const i=dmgOwn(id);if(i<0)return;const e=S.inv[i],x=ITX[id]||{};e.ch=(e.ch==null?(x.ch||1):e.ch)-1;try{cbPut({k:"mxu",nm,pw})}catch(_e){}save()}
+function dmgSheet(){showSheet(`<h2 style="text-align:center">Subisco danni</h2><p class="sm mut" style="text-align:center">Scrivi i danni e il tipo: l'app applica da sola riduzioni, resistenze, scudi e oggetti.</p>
+ <input id="dmN" type="number" inputmode="numeric" min="0" placeholder="Danni subiti" style="text-align:center;font-size:22px;margin-top:8px">
+ <select id="dmT" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;font-size:16px">${DMG_T.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>
+ <label class="sm" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="dmU"> L'attaccante è un non morto</label>
+ <button class="btn" style="width:100%;margin-top:12px" data-act="dmgo">Applica i danni</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function dmgGates(Q){const G=[];
+  if(Q.t==="magico"&&dmgOwn("s_magico")>=0)G.push(["s_magico","Scudo magico","Blocca questo attacco magico (1 volta al giorno)."]);
+  if(dmgOwn("s_destino")>=0)G.push(["s_destino","Scudo del destino","Nega questo attacco che ti avrebbe colpito (1 volta al giorno)."]);
+  if(dmgOwn("m_amuletocustode")>=0)G.push(["m_amuletocustode","Amuleto del Custode","Evita questo attacco (1 volta al giorno)."]);
+  return G}
+function dmgFlow(Q){window.__dmQ=Q;Q.st=Q.st||0;const G=dmgGates(Q);
+  if(Q.n>0&&Q.st<G.length){const g=G[Q.st];showSheet(`<h2 style="text-align:center">${esc(g[1])}</h2><p class="sm" style="text-align:center">${esc(g[2])}</p><p style="text-align:center;font-weight:600;margin:10px 0">Vuoi usarlo contro ${Q.n} danni ${esc(Q.t)}?</p><button class="btn" style="width:100%" data-act="dmgy" data-id="${g[0]}" data-nm="${esc(g[1])}">Sì, usa ${esc(g[1])}</button><button class="btn sec" style="width:100%;margin-top:8px" data-act="dmgn">No</button>`);return}
+  if(Q.n>0&&!Q.rf&&dmgOwn("s_riflettente")>=0&&Q.st<=G.length){Q.rf=1;showSheet(`<h2 style="text-align:center">Scudo riflettente</h2><p class="sm" style="text-align:center">Riflette il 50% dei danni subiti (1 volta al giorno).</p><button class="btn" style="width:100%;margin-top:10px" data-act="dmgrf">Sì, usa lo Scudo riflettente</button><button class="btn sec" style="width:100%;margin-top:8px" data-act="dmgn">No</button>`);return}
+  dmgFinal(Q)}
+function dmgFinal(Q){closeSheet();const L=[],W=S.inv.filter(e=>e.on!==false).map(e=>e.id),has=id=>W.includes(id),f=S.fx||{},t=Q.t;let n=Q.n,imm="";
+  if(Q.blk){n=0;imm=Q.blk+": attacco annullato"}
+  else{
+  if(t==="magico"&&has("m_tunica")){n=0;imm="Tunica della Protezione Eterna: immune ai danni magici";if(Math.random()<.5)imm+=" · 50%: l'incantesimo viene riflesso!"}
+  if(n>0){const add=(c,v,nm)=>{if(c)L.push([nm,v])};
+   add(has("m_guantires"),1,"Guanti della Resistenza");add(has("m_scudoocchio"),1,"Scudo dell'Occhio Rosso");add(has("m_scudoghiaccio"),1,"Scudo del Drago di Ghiaccio");add(has("m_armanime"),2,"Armatura delle Anime Riflesse");
+   add(t==="magico"&&has("a_magica"),2,"Armatura magica");
+   add(t==="fuoco"&&has("s_fuoco"),3,"Scudo del fuoco");add(t==="fuoco"&&has("a_fuoco"),3,"Armatura del fuoco");add((t==="fuoco"||t==="ghiaccio")&&has("n_spilla_della_resistenza"),1,"Spilla della Resistenza");
+   add(t==="ghiaccio"&&has("s_ghiaccio"),3,"Scudo di ghiaccio");add(t==="ghiaccio"&&has("a_gelo"),3,"Armatura del gelo");add(t==="ghiaccio"&&has("m_mantgelo"),1,"Mantello del Gelo Eterno");
+   add(Q.u&&has("a_sacra"),5,"Armatura sacra");
+   add(S.race==="Nano"&&/fuoco|ghiaccio|elettrico/.test(t),2,"Resistenza del Nano");add(S.race==="Tiefling"&&t==="fuoco",2,"Resistenza del Tiefling");
+   Object.keys(f).forEach(k=>{const d=FXN[k];if(d&&d.red)L.push([k,d.red]);if(k==="Guardia Divina")L.push([k,3])});
+   const tot=L.reduce((a,x)=>a+x[1],0);n=Math.max(0,n-tot);
+   if(f["Invulnerabilità"]){n=Math.ceil(n/2);L.push(["Invulnerabilità","metà"])}else if(t==="fuoco"&&f["Resistenza al Fuoco"]){n=Math.ceil(n/2);L.push(["Resistenza al Fuoco","metà"])}}}
+  const before=pvNow();if(n>0)setPV(before-n);
+  let post="";try{post=dmgPost(Q,n)}catch(e){}
+  const rf=Q.rfOk?Math.floor(Q.n/2):0;
+  showSheet(`<h2 style="text-align:center">${n>0?"Subisci "+n+" danni":"Nessun danno"}</h2><div class="note" style="margin-top:8px">${imm?`<b>${esc(imm)}</b><br>`:""}Danni ricevuti: ${Q.n} (${esc(t)})${L.length?"<br>"+L.map(x=>esc(x[0])+": "+(typeof x[1]==="number"?"−"+x[1]:x[1])).join("<br>"):""}${rf?`<br><b>Scudo riflettente: l'attaccante subisce ${rf} danni.</b>`:""}${post?"<br>"+post:""}</div><button class="btn" style="width:100%;margin-top:10px" data-act="close">Chiudi</button>`)}
+function dmgPost(Q,n){if(n<=0||pvNow()<=0)return "";
+  const i=dmgOwn("m_croce");if(i>=0&&S.cls==="Chierico"&&btOn()&&pvNow()*2<=C.pvMax){dmgUse("m_croce","Croce della Guarigione Divina","Cura 8 PV e +2 DC");const o=pvNow();S.pvNow=Math.min(C.pvMax,o+8);S.fx=S.fx||{};S.fx["Croce Divina"]={t:30,fresh:0};try{fxScene("m_croce",{cap:"Croce della Guarigione Divina"})}catch(_e){}save();render(1);return "<b>Croce della Guarigione Divina:</b> +"+(S.pvNow-o)+" PV e +2 DC per il resto della battaglia."}
+  return ""}
 function rinasc(){const fa=S.inv.findIndex(x=>x.id==="n_amuleto_della_fenice"&&x.on!==false);
   if(fa>=0){if(!window.__fenT){window.__fenT=1;setTimeout(()=>{try{document.querySelectorAll(".fdead").forEach(x=>x.remove())}catch(_e){}try{fxScene("n_amuleto_della_fenice",{cap:"Amuleto della Fenice"})}catch(_e){}
     setTimeout(()=>{window.__fenT=0;const i=S.inv.findIndex(x=>x.id==="n_amuleto_della_fenice"&&x.on!==false);if(i<0||pvNow()>0)return;S.inv.splice(i,1);try{fixEquip()}catch(_e){}S.pvNow=1;try{cbPut({k:"mxu",nm:"Amuleto della Fenice",pw:"Resta a 1 PV"})}catch(_e){}save();render(1);try{vib([60,40,100])}catch(_e){}toast("Amuleto della Fenice! Torni a 1 Punto Vita. L'amuleto si è consumato.")},2600)},3600)}return false}
@@ -2113,7 +2159,7 @@ function tabLib(){
   const stat=`<section class="card"><div class="grid g3"><div class="stat" data-act="pv" role="button" tabindex="0" aria-label="Punti Vita, tocca per modificare" style="cursor:pointer;border:1px solid var(--brass);border-radius:12px"><span class="l">Punti Vita</span><span class="v num" data-pvv>${pvNow()}/${C.pvMax}</span></div><div class="stat"><span class="l">DC</span><span class="v num">${C.prot}</span></div><div class="stat"><span class="l">Velocità</span><span class="v num">${C.vel}</span></div></div><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">${[-5,-1,1,5].map(d=>`<button class="btn sec" data-act="pvd" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)} PV</button>`).join("")}</div>${am}</section>`;
   const wl=ws.length?ws.map(w=>{const hb=hitBonus(w),db=dmgBonus(w);return `<div class="row"><div class="main"><div class="name">${esc(w.name)}</div><div class="xs mut">${w.kind==="d"?"A distanza"+(w.range?` · ${w.range} m`:""):"Corpo a corpo"} · danno ${esc(w.dmg)}${db?sgn(db):""}</div></div><div class="acts" style="flex-direction:column;align-items:stretch;gap:6px"><button class="btn sm" data-act="libhit" data-i="${w.i}">Tiro per colpire ${sgn(hb)}</button><button class="btn sm" data-act="libdmg" data-i="${w.i}">Tiro per ferire</button></div></div>`}).join(""):`<div class="empty">Nessuna arma in mano.</div>`;
   const stk=(()=>{try{return !!(papOn()||btOn())}catch(e){return false}})();
-  return `<section class="card" style="display:flex;gap:8px;${stk?"position:sticky;top:0;z-index:20;box-shadow:0 6px 14px rgba(0,0,0,.45);":""}padding:8px 10px"><button class="btn" style="flex:2" data-act="lipass">Passa il turno</button><button class="btn sec" style="flex:1" data-act="limv">Mi muovo</button></section><section class="card" style="display:flex;align-items:center;gap:10px;padding:10px 12px">${scAv()}<div><b>${esc(S.name||"")}</b><div class="xs mut">Livello ${C.lvl} · ${esc(S.race)} · ${esc(S.cls)}</div></div></section>${papMine()?`<section class="card" style="text-align:center;border:2px solid var(--brass)"><h2 style="font-size:26px">Tocca a te</h2></section>`:""}${S.iniV?`<section class="card" style="text-align:center"><div class="xs mut">La tua iniziativa</div><div class="num" style="font-size:40px;line-height:1.1">${S.iniV.v}</div></section>`:""}<section class="card"><h2>Battaglia libera</h2><p class="xs mut">${libPapOn()?"Scegli chi colpire e tira: il Master ti dice se hai colpito, poi tiri i danni e il totale arriva a lui.":"Niente è automatico: tiri tu, il Master ti dice se hai colpito."} Il 20 naturale raddoppia i danni dell'ultimo colpo.</p></section>${res}${stat}
+  return `<section class="card" style="display:flex;gap:8px;${stk?"position:sticky;top:0;z-index:20;box-shadow:0 6px 14px rgba(0,0,0,.45);":""}padding:8px 10px"><button class="btn" style="flex:2" data-act="lipass">Passa il turno</button><button class="btn sec" style="flex:1" data-act="limv">Mi muovo</button><button class="btn sec" style="flex:1" data-act="dmgs">Danni</button></section><section class="card" style="display:flex;align-items:center;gap:10px;padding:10px 12px">${scAv()}<div><b>${esc(S.name||"")}</b><div class="xs mut">Livello ${C.lvl} · ${esc(S.race)} · ${esc(S.cls)}</div></div></section>${papMine()?`<section class="card" style="text-align:center;border:2px solid var(--brass)"><h2 style="font-size:26px">Tocca a te</h2></section>`:""}${S.iniV?`<section class="card" style="text-align:center"><div class="xs mut">La tua iniziativa</div><div class="num" style="font-size:40px;line-height:1.1">${S.iniV.v}</div></section>`:""}<section class="card"><h2>Battaglia libera</h2><p class="xs mut">${libPapOn()?"Scegli chi colpire e tira: il Master ti dice se hai colpito, poi tiri i danni e il totale arriva a lui.":"Niente è automatico: tiri tu, il Master ti dice se hai colpito."} Il 20 naturale raddoppia i danni dell'ultimo colpo.</p></section>${res}${stat}
    <section class="card"><h2>Armi in mano</h2>${wl}<button class="btn sec" style="width:100%;margin-top:8px" data-act="swapw">Scambia arma</button></section>
    ${libAbil()}${libMag()}<section class="card"><h2>Oggetti</h2><button class="btn" style="width:100%" data-act="scnobj">Usa un oggetto</button><p class="xs mut" style="margin-top:8px">Gli oggetti si consumano da soli.</p></section>
    <section class="card"><h2>Dadi</h2><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px">${[4,6,8,10,12,20,100].map(n=>`<button class="btn sec" data-act="libdie" data-n="${n}">d${n}</button>`).join("")}</div></section>
@@ -2483,6 +2529,11 @@ function act(a,el,ev){
   case "begin":if(!S.pr||!S.pc){toast("Scegli razza e classe.");vib([20,40,20]);break}
     S.race=S.pr;S.cls=S.pc;S.blank=false;S.slots={};S.ira=0;S.isp=false;S.tab="eroe";delete S.pr;delete S.pc;applyKit(S);fixEquip();save();render();$("#view").scrollTop=0;try{fxPulse("forge")}catch(_e){}toast("Personaggio creato.");break;
   case "pv":pvSheet();break;
+  case "dmgs":dmgSheet();break;
+  case "dmgo":{const n=Math.max(0,parseInt((($("#dmN")||{}).value)||"0",10)||0),t=(($("#dmT")||{}).value)||"fisico",u=!!(($("#dmU")||{}).checked);if(!n){toast("Scrivi quanti danni subisci.");break}dmgFlow({n,t,u,st:0});break}
+  case "dmgy":{const Q=window.__dmQ;if(!Q)break;dmgUse(d.id,d.nm||"Oggetto","Usato: attacco annullato");Q.blk=d.nm||d.id;dmgFinal(Q);break}
+  case "dmgn":{const Q=window.__dmQ;if(!Q)break;Q.st=(Q.st||0)+1;dmgFlow(Q);break}
+  case "dmgrf":{const Q=window.__dmQ;if(!Q)break;dmgUse("s_riflettente","Scudo riflettente","Riflette il 50%");Q.rfOk=1;Q.st=99;dmgFlow(Q);break}
   case "pvd":setPV(pvNow()+num(d.d));vib(8);try{scnRender()}catch(e){}break;
   case "rest":rest(d.t);break;
   case "dcd":if(LR){LR.dc=(LR.dc==null?(LR.kind==="hit"?10:9):LR.dc)+num(d.d);if(LR.kind==="hit")S.tdc=LR.dc;renderRoll();save()}break;
