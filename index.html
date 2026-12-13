@@ -1955,7 +1955,7 @@ function rollAttackBt(i,tg,g,need){
   doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:null,sub:"contro "+tg.n+(g&&g.al?" · svantaggio (alleato in mischia)":"")+(tg.rp===1?" · svantaggio (bersaglio al riparo)":"")+(S.cond&&S.cond.Accecato?" · accecato: −3":""),dis:(g&&g.al)||tg.rp===1?1:0,al:g&&g.al?1:0,rp:tg.rp===1?1:0,dmg:{expr:dmgExpr,label:"Danni"},bt:{tg,w:w.name,wi:i,d:g&&g.d!=null?g.d:null,mv:need||0}});
 }
 function rollSpell(name,tg,tgs){
-  try{fxScreen({fam:fxFamX(name)},"")}catch(e){}actTake("incantesimo");try{if(btOn())cbPut({k:"spl",w:name,tn:tg?tg.n:""})}catch(e){}
+  try{fxScreen({fam:fxFamX(name)},"")}catch(e){}actTake("incantesimo");try{if(btOn()||papOn())cbPut({k:"spl",w:name,tn:tg?tg.n:""})}catch(e){}
   const list=SPELLS[S.cls].concat(XSP[S.cls]),sp=list.find(s=>s.n===name);if(!sp)return;
   const key=S.cls==="Mago"?"int":"car",mod=C.st[key].mod+C.ib.spell;
   const dd=firstDice(sp.e),sap=fxOnce("Sapere Arcano");if(sap){save();render(1)}
