@@ -1690,7 +1690,7 @@ const ITX={
  n_bastone_del_tuono:{k:"e",dmg:"12",tipo:"tuono",ch:5},
  m_bastrifiuto:{k:"n",ch:3,note:"Contromagia: annulla un incantesimo entro 20 m. Tira un d20: con 1 fallisce."},
  s_magico:{k:"n",ch:1,per:"g"}, s_destino:{k:"n",ch:1,per:"g"}, s_riflettente:{k:"n",ch:1,per:"g"},
- o_collcura:{k:"p",heal:"5",ch:1,per:"g"}, o_fortuna:{k:"n",ch:1,per:"g"},
+ o_collcura:{k:"p",heal:"5",ch:1,per:"g"}, o_fortuna:{k:"n",ch:1,per:"g",reroll:1},n_moneta_portafortuna:{k:"n",reroll:1},
  m_lama:{k:"n",ch:1,per:"b"}, m_codex:{k:"n",ch:1,per:"g"}, m_mazzatre:{k:"n",ch:1,per:"g"}, m_croce:{k:"n",ch:1,per:"b"},
  m_boccetta:{k:"e",cond:"Afferrato",ch:1,per:"b",note:"Il nemico tira un d20 contro Difficoltà 5."}, m_boccetta2:{k:"e",cond:"Afferrato",ch:1,per:"b",note:"Il nemico tira un d20 contro Difficoltà 7."},
  m_amuletocustode:{k:"n",ch:1,per:"g"}, m_anellosabbia:{k:"e",cond:"Accecato",ch:1,per:"g",note:"Accecato per 1 turno."},
@@ -1750,6 +1750,7 @@ function xfire(i,tg){const e=S.inv[i];if(!e)return;const it=itm(e),info=xInfo(it
   if(h){let t=h.t;if(self){const n0=pvNow(),n1=Math.min(C.pvMax,n0+t);S.pvNow=n1;let x2="";if(S.cond&&S.cond.Avvelenato){delete S.cond.Avvelenato;x2=" Il veleno è sparito."}L.push(`<div class="note">Ti curi: <b style="font-size:26px">+${n1-n0}</b> PV <span class="xs">(${esc(h.txt)})</span>${x2}</div>`)}
     else L.push(`<div class="note">${esc(tg.n)} recupera <b style="font-size:26px">${t}</b> PV <span class="xs">(${esc(h.txt)})</span></div>`)}
   if(info.fxn){if(info.k==="s"||self){xfxPut(info.fxn);L.push(`<div class="note"><b>${esc(info.fxn)}</b> su di te: ${esc(FXN[info.fxn].s)}.</div>`)}else L.push(`<div class="note"><b>${esc(info.fxn)}</b> su ${esc(tg.n)}: ${esc(FXN[info.fxn].s)}.</div>`)}
+  if(info.reroll){const rr=1+Math.floor(Math.random()*20);L.push(`<div class="note">Nuovo tiro di dado: <b style="font-size:30px">${rr}</b></div>`)}
   if(info.note)L.push(`<p class="sm mut">${esc(info.note)}</p>`);
   if(left!=null)L.push(`<p class="sm mut">${left>0?(info.per?"Usi rimasti: ":"Cariche rimaste: ")+left+".":(info.per?"Usi finiti: si riavranno col riposo lungo o con una ricarica.":"Cariche finite: è scarico, si può ricaricare dallo zaino.")}</p>`);
   if(!r&&!h&&!info.cond&&!info.fxn&&!info.note)L.push(`<p class="sm">${esc(it.desc||"")}</p>`);
@@ -1993,7 +1994,19 @@ function dmgSheet(){showSheet(`<h2 style="text-align:center">Subisco danni</h2><
  <select id="dmT" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;font-size:16px">${DMG_T.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>
  <label class="sm" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="dmU"> L'attaccante è un non morto</label>
  <button class="btn" style="width:100%;margin-top:12px" data-act="dmgo">Applica i danni</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+const SPW={soffio:{n:"Soffio del Drago",dmg:3,tipo:"fuoco",used:"Soffio",k:"e",note:"3 danni da fuoco in linea di vista."},trappola:{n:"Trappola",dmg:6,k:"e",note:"Il nemico che la attraversa subisce 6 danni."},bened:{n:"Benedizione Divina",used:"Benedizione Divina",k:"p",note:"+2 a un tiro a scelta dell'alleato."}};
+function spGo(key){const w=SPW[key];if(!w)return;if(w.used&&S.used[w.used]){toast("L'hai già usata oggi.");return}
+  const me=S.cloud&&S.cloud.id,lst=btOn()?(w.k==="e"?(S.bt.en||[]).map(x=>({k:"e",id:x.id,n:x.n})):(S.bt.pl||[]).filter(x=>x.cid!==me).map(x=>({k:"p",id:x.cid,n:x.n}))):[];
+  showSheet(`<h2 style="text-align:center">${esc(w.n)}</h2><p class="sm mut" style="text-align:center">${w.k==="e"?"Su chi lo usi?":"Chi benedici?"}</p>${lst.map(x=>`<button class="btn" style="width:100%;margin-top:8px" data-act="spfire" data-w="${key}" data-tk="${x.k}" data-ti="${esc(x.id)}" data-tn="${esc(x.n)}">${esc(x.n)}</button>`).join("")}<button class="btn sec" style="width:100%;margin-top:8px" data-act="spfire" data-w="${key}">${lst.length?"Nessun bersaglio nell'elenco":"Usalo"}</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Annulla</button>`)}
+function spFire(key,tg){const w=SPW[key];if(!w)return;if(w.used){S.used[w.used]=true}
+  S.ev={id:Date.now(),item:w.n,dmg:w.dmg||0,tipo:w.tipo||"",heal:0,cond:"",area:0,note:w.note||"",tg:tg?{k:tg.k,id:tg.id,n:tg.n}:null,fxn:null};save();render(1);vib(20);
+  showSheet(`<h2 style="text-align:center">${esc(w.n)}</h2><div class="note">${w.dmg?`<b style="font-size:30px">${w.dmg}</b> danni${w.tipo?" da "+esc(w.tipo):""} <span class="xs">(danno fisso, senza tirare)</span>`:esc(w.note)}${tg?`<div class="sm">${esc(tg.n)}</div>`:""}</div><p class="xs mut" style="text-align:center">Il Master applica l'effetto.</p><button class="btn" style="width:100%;margin-top:12px" data-act="close">Fatto</button>`)}
+function luckRoll(nm){const r=1+Math.floor(Math.random()*20);try{DiceFX.burst(innerWidth/2,innerHeight*.4,60,DiceFX.GOLD,5)}catch(_e){}showSheet(`<h2 style="text-align:center">${esc(nm)}</h2><p class="sm mut" style="text-align:center">Nuovo tiro di dado</p><div class="big" style="text-align:center">${r}</div><button class="btn" style="width:100%;margin-top:12px" data-act="close">Fatto</button>`);return r}
+function dmgAbOk(n){return C.abs.includes(n)&&!S.used[n]}
 function dmgGates(Q){const G=[];
+  if(Q.t==="magico"&&dmgAbOk("Barriera Magica"))G.push(["@Barriera Magica","Barriera Magica","Blocca questo attacco magico (1 volta al giorno)."]);
+  if(dmgAbOk("Scudo del Destino"))G.push(["@Scudo del Destino","Scudo del Destino","Neghi questo attacco che ti avrebbe colpito (1 volta al giorno)."]);
+  if(S.inv.some(e=>e.id==="m_ciondolo"&&e.on!==false&&e.pw===1)&&!S.used["Scudo di Luce"])G.push(["@Scudo di Luce","Scudo di Luce","Annulli questo attacco appena subito (1 volta al giorno)."]);
   if(Q.t==="magico"&&dmgOwn("s_magico")>=0)G.push(["s_magico","Scudo magico","Blocca questo attacco magico (1 volta al giorno)."]);
   if(dmgOwn("s_destino")>=0)G.push(["s_destino","Scudo del destino","Nega questo attacco che ti avrebbe colpito (1 volta al giorno)."]);
   if(dmgOwn("m_amuletocustode")>=0)G.push(["m_amuletocustode","Amuleto del Custode","Evita questo attacco (1 volta al giorno)."]);
@@ -2013,8 +2026,10 @@ function dmgFinal(Q){closeSheet();const L=[],W=S.inv.filter(e=>e.on!==false).map
    add(t==="ghiaccio"&&has("s_ghiaccio"),3,"Scudo di ghiaccio");add(t==="ghiaccio"&&has("a_gelo"),3,"Armatura del gelo");add(t==="ghiaccio"&&has("m_mantgelo"),1,"Mantello del Gelo Eterno");
    add(Q.u&&has("a_sacra"),5,"Armatura sacra");
    add(S.race==="Nano"&&/fuoco|ghiaccio|elettrico/.test(t),2,"Resistenza del Nano");add(S.race==="Tiefling"&&t==="fuoco",2,"Resistenza del Tiefling");
+   add(C.abs.includes("Resistenza Fisica")&&(t==="fisico"||t==="magico"),1,"Resistenza Fisica");
    Object.keys(f).forEach(k=>{const d=FXN[k];if(d&&d.red)L.push([k,d.red]);if(k==="Guardia Divina")L.push([k,3])});
    const tot=L.reduce((a,x)=>a+x[1],0);n=Math.max(0,n-tot);
+   if(t==="magico"&&S.inv.some(e=>e.id==="m_ciondolo"&&e.on!==false&&e.pw===18)){n=Math.ceil(n/2);L.push(["Anima Resistente","metà"])}
    if(f["Invulnerabilità"]){n=Math.ceil(n/2);L.push(["Invulnerabilità","metà"])}else if(t==="fuoco"&&f["Resistenza al Fuoco"]){n=Math.ceil(n/2);L.push(["Resistenza al Fuoco","metà"])}}}
   const before=pvNow();if(n>0)setPV(before-n);
   let post="";try{post=dmgPost(Q,n)}catch(e){}
@@ -2123,6 +2138,11 @@ function libAbil(){
   if(S.cls==="Ladro")h+=`<div class="row"><div class="main"><div class="name">Colpo a sorpresa</div><div class="xs mut">Danno fisso, ignora l'armatura.</div></div><div class="acts"><button class="btn sm" data-act="sneak">Tira</button></div></div>`;
   [...new Set(C.abs)].forEach(n=>{const a=ABIL.find(x=>x.n===n);if(!a)return;const lim=limited(a.e),used=!!S.used[n];
     h+=`<div class="tog"><div class="main"><div class="name">${esc(n)}</div><div class="xs mut">${esc(a.e)}</div></div>${lim?`<div style="text-align:center"><div class="xs mut">Usata</div>${sw("used",`data-n="${esc(n)}"`,used,"Usata: "+n)}</div>`:""}</div>`});
+  {const row=(t,d,a,k,u)=>`<div class="row"><div class="main"><div class="name">${t}</div><div class="xs mut">${d}</div></div><div class="acts"><button class="btn sm" data-act="${a}" data-w="${k}"${u&&S.used[u]?" disabled":""}>${u&&S.used[u]?"Usata":"Usa"}</button></div></div>`;
+   if(S.race==="Draconico")h+=row("Soffio","Infligge 3 danni da fuoco (1 volta al giorno), in linea di vista.","spgo","soffio","Soffio");
+   if(C.abs.includes("Benedizione Divina"))h+=row("Benedizione Divina","Una volta al giorno dai +2 a un alleato su un tiro a scelta.","spgo","bened","Benedizione Divina");
+   if(C.abs.includes("Maestro delle Trappole"))h+=row("Trappola","Piazzi una trappola: 6 danni ai nemici che la attraversano.","spgo","trappola","");
+   if(S.race==="Halfling")h+=`<div class="row"><div class="main"><div class="name">Fortuna</div><div class="xs mut">Puoi ritirare un fallimento.</div></div><div class="acts"><button class="btn sm" data-act="luck">Ritira d20</button></div></div>`}
   {const sc=S.inv.some(e=>e.id==="m_pergamena_contromagia"),bs=bsOk();if(sc||bs)h+=`<div class="row"><div class="main"><div class="name">Contromagia</div><div class="xs mut">Annulla l'incantesimo appena lanciato (d20: con 1 fallisce).</div>${(()=>{const q=cxMine();return q?`<div class="xs" style="margin-top:4px;color:var(--gold,#8b5e10)"><b>⚡ ${esc(q.n)}: ${q.at?"attacco magico normale (lo ripete ogni turno)":"magia lanciata ora"} · ${esc(q.sp)}</b></div>`:""})()}</div><div class="acts">${sc?`<button class="btn sm" data-act="cxuse" data-w="p">Pergamena</button>`:""}${bs?`<button class="btn sm" data-act="cxuse" data-w="b">Bastone</button>`:""}</div></div>`}
   return `<section class="card"><h2>Abilità</h2>${h}</section>`}
 function libMag(){
@@ -2529,9 +2549,12 @@ function act(a,el,ev){
   case "begin":if(!S.pr||!S.pc){toast("Scegli razza e classe.");vib([20,40,20]);break}
     S.race=S.pr;S.cls=S.pc;S.blank=false;S.slots={};S.ira=0;S.isp=false;S.tab="eroe";delete S.pr;delete S.pc;applyKit(S);fixEquip();save();render();$("#view").scrollTop=0;try{fxPulse("forge")}catch(_e){}toast("Personaggio creato.");break;
   case "pv":pvSheet();break;
+  case "spgo":spGo(d.w);break;
+  case "spfire":{closeSheet();spFire(d.w,d.tk?{k:d.tk,id:d.ti,n:d.tn}:null);break}
+  case "luck":luckRoll("Fortuna dell'Halfling");break;
   case "dmgs":dmgSheet();break;
   case "dmgo":{const n=Math.max(0,parseInt((($("#dmN")||{}).value)||"0",10)||0),t=(($("#dmT")||{}).value)||"fisico",u=!!(($("#dmU")||{}).checked);if(!n){toast("Scrivi quanti danni subisci.");break}dmgFlow({n,t,u,st:0});break}
-  case "dmgy":{const Q=window.__dmQ;if(!Q)break;dmgUse(d.id,d.nm||"Oggetto","Usato: attacco annullato");Q.blk=d.nm||d.id;dmgFinal(Q);break}
+  case "dmgy":{const Q=window.__dmQ;if(!Q)break;if(String(d.id).charAt(0)==="@"){S.used[d.id.slice(1)]=true;try{cbPut({k:"mxu",nm:d.nm||d.id.slice(1),pw:"Usato: attacco annullato"})}catch(_e){}save()}else dmgUse(d.id,d.nm||"Oggetto","Usato: attacco annullato");Q.blk=d.nm||d.id;dmgFinal(Q);break}
   case "dmgn":{const Q=window.__dmQ;if(!Q)break;Q.st=(Q.st||0)+1;dmgFlow(Q);break}
   case "dmgrf":{const Q=window.__dmQ;if(!Q)break;dmgUse("s_riflettente","Scudo riflettente","Riflette il 50%");Q.rfOk=1;Q.st=99;dmgFlow(Q);break}
   case "pvd":setPV(pvNow()+num(d.d));vib(8);try{scnRender()}catch(e){}break;
@@ -2568,7 +2591,7 @@ function act(a,el,ev){
   case "scnu":closeSheet();xgo(i,1);break;
   case "lamaf":lamaFuria();render(1);break;
   case "scnrun":scnRun();render(1);break;
-  case "scnmag":if(!actOk("atk"))break;window.__scnHide=1;go("mag");scnRender();break;
+  case "scnmag":if(!actOk("sp"))break;window.__scnHide=1;go("mag");scnRender();break;
   case "scnoppy":closeSheet();scnAtk();break;
    case "scnoppn":window.__askTg=null;window.__askOpp=0;closeSheet();toast("Hai lasciato andare "+"l'avversario.");break;
    case "scnpick":{const w=d.w;if(btOn()&&isMine()&&actDone()){toast("Hai già usato la tua azione: raccoglierla ti costa un'azione, riprova nel prossimo turno.");break}if(S.drp&&w in S.drp){delete S.drp[w];actTake("raccogliere "+(w||"l'arma"));cbPut({k:"pick",w});toast("Hai raccolto: "+(w||"l'arma")+". Puoi di nuovo usarla.");save();render(1);scnRender()}break}
@@ -2583,7 +2606,7 @@ function act(a,el,ev){
   case "irad":S.ira=Math.max(0,S.ira+num(d.d));save();render(1);break;
   case "orcd":S.orc=Math.max(0,Math.min(9,(S.orc|0)+num(d.d)));save();render(1);break;
   case "sneak":sneakRoll();break;
-  case "cast":{if(!actOk("atk"))break;const sp=SPELLS[S.cls].concat(XSP[S.cls]).find(s=>s.n===d.n);if(sp&&btOn()&&((/bersaglio|nemic/i.test(sp.e)&&!/alleat/i.test(sp.e))||spMulti(sp)))scnGate({mode:"x",range:rngOf(sp.e),name:sp.n,tg:null,multi:spMulti(sp),run:(tg,g)=>rollSpell(sp.n,tg,g&&g.tgs)});else rollSpell(d.n);break}
+  case "cast":{if(!actOk("sp"))break;const sp=SPELLS[S.cls].concat(XSP[S.cls]).find(s=>s.n===d.n);if(sp&&btOn()&&((/bersaglio|nemic/i.test(sp.e)&&!/alleat/i.test(sp.e))||spMulti(sp)))scnGate({mode:"x",range:rngOf(sp.e),name:sp.n,tg:null,multi:spMulti(sp),run:(tg,g)=>rollSpell(sp.n,tg,g&&g.tgs)});else rollSpell(d.n);break}
   case "spell":{const L=d.l,ch=(S.spells[S.cls]=S.spells[S.cls]||{});let a2=[].concat(ch[L]||[]);
     if(a2.includes(d.n))a2=a2.filter(x=>x!==d.n);else if(a2.length)a2.push(d.n);else a2=[d.n];
     ch[L]=a2;save();render(1);break}
@@ -2738,7 +2761,7 @@ function askRun(q){try{if(btOn()&&(isMine()||q.k==="opp")){try{fxMsg(q.k==="opp"
   if(q.k==="opp"){if(!btOn())return;window.__askTg=q.tg;setTimeout(()=>{window.__askTg=null},60000);toast("Azione di opportunità su "+(q.n||"il bersaglio")+": un solo tiro per colpire.");scnAtk();return}
   if(q.k==="arma"){toast("Dal tavolo: cambia arma.");scnSwap();return}
   if(q.k==="obj"){toast("Dal tavolo: usa un oggetto.");scnObj();return}
-  if(q.k==="mag"){if(!actOk("atk"))return;toast("Dal tavolo: scegli l'incantesimo.");window.__scnHide=1;go("mag");scnRender();return}}catch(e){}}
+  if(q.k==="mag"){if(!actOk("sp"))return;toast("Dal tavolo: scegli l'incantesimo.");window.__scnHide=1;go("mag");scnRender();return}}catch(e){}}
 function scnInRange(){if(window.__TAV!==0)return "";try{const b=S.bt;if(!btOn()||!isMine()||actDone()||!b.map||!window.CDGMAP)return "";CDGMAP.build(b.map.id,b.map.f,b.map.seed);const L=mpPl(),me=L.find(p=>p.key===myId());if(!me||me.x==null)return "";
   const reach=Math.max(1,...weapons().map(w=>w.kind==="d"?(w.range||0):1));const n=L.filter(p=>!p.pl&&p.x!=null).map(p=>({p,d:CDGMAP.dist(me,p)})).filter(z=>z.d<=reach&&CDGMAP.cover(me,z.p)[0]<2).sort((x,y)=>x.d-y.d);
   if(!n.length)return "";return `<div style="margin-bottom:8px;padding:10px 12px;border-radius:12px;background:var(--gold,#d9a92a);color:#1a1408;font-weight:700">${n.map(z=>esc(z.p.n)+" ("+(z.d<=1?"a contatto":z.d+" m")+")").join(", ")} a portata: tocca «Attacca».</div>`}catch(e){return ""}}
@@ -2801,7 +2824,7 @@ function xtNext(){if(!xtPend())return false;const x=xtObj();if(x.rem>0)x.rem--;e
 function actCap(){return 1+((S.act&&S.act.key===actKey()&&S.act.bn)||0)}
 function actUsed(){return S.act&&S.act.key===actKey()?(S.act.n==null?1:S.act.n):0}
 function mvRun(){return S.mv&&S.mv.key===mvKey()&&S.mv.run?1:0}
-function actOk(k){if(!btOn()||!isMine())return true;if(k==="atk"&&S.act&&S.act.key===actKey()&&S.act.run){toast("Hai corso: in questo turno non puoi attaccare né lanciare incantesimi.");return false}const a=actDone();if(!a)return true;toast("Hai già usato la tua azione in questo turno ("+a+"). Puoi ancora muoverti o passare il turno.");return false}
+function actOk(k){if(!btOn()||!isMine())return true;if(k==="sp"&&actDone()&&S.act&&S.act.w==="incantesimo"&&C.abs.includes("Incantatore Esperto")&&!S.used["Incantatore Esperto"]&&!S.act.run){S.used["Incantatore Esperto"]=true;actBonus(1);try{cbPut({k:"mxu",nm:"Incantatore Esperto",pw:"Secondo incantesimo nello stesso round"})}catch(_e){}return true}if(k==="sp")k="atk";if(k==="atk"&&S.act&&S.act.key===actKey()&&S.act.run){toast("Hai corso: in questo turno non puoi attaccare né lanciare incantesimi.");return false}const a=actDone();if(!a)return true;toast("Hai già usato la tua azione in questo turno ("+a+"). Puoi ancora muoverti o passare il turno.");return false}
 function actCur(){if(!(S.act&&S.act.key===actKey()))S.act={key:actKey(),n:0,bn:0};return S.act}
 function actTake(w){if(!(btOn()&&isMine()))return;const a=actCur(),t=Date.now();if(a.ts&&t-a.ts<2500)return;a.ts=t;a.n=(a.n||0)+1;a.w=w;if(w==="attacco"||w==="incantesimo")a.atk=1;save()}
 function actBonus(n){if(!(btOn()&&isMine()))return;const a=actCur();a.bn=(a.bn||0)+n;save();toast("Azione extra: in questo turno puoi fare un'altra azione.")}
@@ -3781,7 +3804,7 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
 function masterData(){
   C=calc();const it=x=>ITEMS[x.id]||{};
   const d={v:1,t:Date.now(),cn:S.cond||{},iv:S.immVen?1:0,ev:S.ev||null,cb:S.cb||null,bo:btOn()?1:0,ac:btOn()&&isMine()?{k:bk(),a:actDone()||"",t:S.act&&S.act.key===actKey()&&S.act.atk?1:0}:null,ca:(S.inv||[]).map(e=>{const x=xInfo(itm(e));return x&&x.ch?{id:e.id,n:itm(e).name,c:e.ch==null?x.ch:e.ch,m:x.ch}:null}).filter(o=>o&&o.c<o.m),fx:Object.fromEntries(fxList().map(n=>[n,{t:S.fx[n].t,s:FXN[n].s}])),n:S.name||"Senza nome",r:S.race,c:S.cls,sx:S.sex||"m",l:C.lvl,from:S.start||"",
-    pv:[pvNow(),C.pvMax],dc:C.prot,da:(C.armor?C.armor.prot:0)+(C.shield?C.shield.prot:0)+(C.abito?C.abito.prot:0),vel:C.vel,g:S.gold|0,
+    pv:[pvNow(),C.pvMax],dc:C.prot,da:(C.armor?C.armor.prot:0)+(C.shield?C.shield.prot:0)+(C.abito?C.abito.prot:0),dm:(S.inv.some(e=>e.id==="m_globo"&&e.on!==false)?2:0),dr:(S.inv.some(e=>e.id==="n_bracciale_dello_scudo"&&e.on!==false)?1:0),vel:C.vel,g:S.gold|0,
     st:STATS.map(([k,nm])=>[nm,shownStat(k),C.st[k].mod]),
     w:weapons().map(x=>[x.name,x.dmg,hitBonus(x),dmgBonus(x),x.kind==="d"?(x.range||0):-1]),
     inv:(S.inv||[]).map(x=>[it(x).name||x.id,x.qty||1,x.on!==false?1:0,it(x).code||""]),
