@@ -1678,7 +1678,8 @@ Object.assign(FXN,{
  "Invisibilità":{n:"Invisibilità",t:3,s:"invisibile"},
  "Globo delle Anime":{n:"Globo delle Anime",t:2,hit:1,dmg:1,s:"+1 a colpire e ai danni"},
  "Luce Fatua":{n:"Luce Fatua",t:5,s:"sfera di luce attorno a te (6 m)"},
- "Immunità ai Suoni Magici":{n:"Immunità ai Suoni Magici",t:3,s:"immune ai suoni magici"}
+ "Immunità ai Suoni Magici":{n:"Immunità ai Suoni Magici",t:3,s:"immune ai suoni magici"},
+ "Benedizione Divina":{n:"Benedizione Divina",t:30,s:"+2 a un tiro a scelta (una volta)"}
 });
 const ITX={
  o_fulmine:{k:"e",dmg:"6",tipo:"elettrico"}, o_gelo:{k:"e",dmg:"5",tipo:"ghiaccio"}, n_bastone_del_fulmine:{k:"e",dmg:"10",tipo:"elettrico"}, n_olio_infiammabile:{th:1,k:"e",dmg:"2",tipo:"fuoco"},
@@ -2018,7 +2019,7 @@ function spFire(key,tg){const w=SPW[key];if(!w)return;if(w.used){S.used[w.used]=
   if(w.cond&&tg)L+=`<div class="note">${esc(tg.n)}: <b>${esc(w.cond.toLowerCase())}</b></div>`;
   if(h&&tg)L+=`<div class="note">${esc(tg.n)} recupera <b style="font-size:26px">${h.t}</b> PV <span class="xs">(${esc(h.txt)})</span></div>`;
   if(!L)L=`<div class="note">${esc(w.note||"")}</div>`;else if(w.note)L+=`<p class="sm mut">${esc(w.note)}</p>`;
-  S.ev={id:Date.now(),item:w.n,dmg:(r&&!self)?r.t:0,tipo:w.tipo||"",heal:(h&&tg)?h.t:0,cond:tg?(w.cond||""):"",area:w.area?1:0,note:w.note||"",tg:tg?{k:tg.k,id:tg.id,n:tg.n}:null,fxn:null};save();render(1);vib(20);
+  S.ev={id:Date.now(),item:w.n,dmg:(r&&!self)?r.t:0,tipo:w.tipo||"",heal:(h&&tg)?h.t:0,cond:tg?(w.cond||""):"",area:w.area?1:0,note:w.note||"",tg:tg?{k:tg.k,id:tg.id,n:tg.n}:null,fxn:(key==="bened"&&tg&&tg.k==="p")?{n:"Benedizione Divina",t:30,s:"+2 a un tiro a scelta (una volta)"}:null};save();render(1);vib(20);
   showSheet(`<h2 style="text-align:center">${esc(w.n)}</h2>${L}<p class="xs mut" style="text-align:center">${tg||w.area?"Il Master applica l'effetto.":""}</p><button class="btn" style="width:100%;margin-top:12px" data-act="close">Fatto</button>`)}
 function luckRoll(nm){const r=1+Math.floor(Math.random()*20);try{DiceFX.burst(innerWidth/2,innerHeight*.4,60,DiceFX.GOLD,5)}catch(_e){}showSheet(`<h2 style="text-align:center">${esc(nm)}</h2><p class="sm mut" style="text-align:center">Nuovo tiro di dado</p><div class="big" style="text-align:center">${r}</div><button class="btn" style="width:100%;margin-top:12px" data-act="close">Fatto</button>`);return r}
 function dmgAbOk(n){return C.abs.includes(n)&&!S.used[n]}
