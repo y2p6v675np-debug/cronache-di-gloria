@@ -1012,7 +1012,7 @@ function renderRollNew(){
   v.className='fxv '+vc;v.textContent=vt;
   let h='';
   if(o.kind==='magia')h+=`<div class="st2"><span>${dcLabel}</span><button class="sq" data-act="dcd" data-d="-1" aria-label="Meno">−</button><b>${o.dc==null?'—':o.dc}</b><button class="sq" data-act="dcd" data-d="1" aria-label="Più">+</button></div>`;
-  h+=`<div class="fxrow">${o.dmg?`<button class="fxbt pri" data-act="dmgroll">Tira i ${o.kind==='hit'?'danni':esc(o.dmg.label)} · ${esc(o.dmg.expr)}</button>`:''}${(o.kind==='hit'||o.init)?'':'<button class="fxbt" data-act="reroll">Tira ancora</button>'}</div>`;
+  h+=`<div class="fxrow">${o.dmg?`<button class="fxbt pri" data-act="dmgroll">Tira i ${o.kind==='hit'?'danni':esc(o.dmg.label)} · ${esc(o.dmg.expr)}</button>`:''}${(o.kind==='hit'||o.init)?'':'<button class="fxbt" data-act="reroll">Tira ancora</button>'}${(S.fx&&S.fx['Benedizione Divina']&&!o.init&&!o.bnU)?'<button class="fxbt" data-act="bnroll">+2 Benedizione Divina</button>':''}</div>`;
   c.innerHTML=h;
 }
 ov.addEventListener('click',e=>{if(e.target.closest('[data-act]'))return;if(ready)closeSheet()});
@@ -1927,6 +1927,7 @@ function renderRollOld(){
    <div class="grid g2" style="margin-top:14px"><button class="btn sec" data-act="reroll">Tira ancora</button><button class="btn ghost" data-act="close">Chiudi</button></div>`;
 }
 function doRoll(o){
+  if(o.bt&&o.dmg&&!o.bnAsk&&S.fx&&S.fx['Benedizione Divina']){window.__bnO=o;showSheet(`<h2 style="text-align:center">Benedizione Divina</h2><p class="sm mut" style="text-align:center">Vuoi usare il +2 su questo tiro per colpire?</p><button class="btn" style="width:100%;margin-top:10px" data-act="bny">Sì, +2 a questo tiro</button><button class="btn sec" style="width:100%;margin-top:8px" data-act="bnn">No, lo tengo</button>`);return}
   LR={...o,r:rnd(20)};if(o.dis){const r2=rnd(20);LR.r2=Math.max(LR.r,r2);LR.r=Math.min(LR.r,r2)}
   if(o.bt&&o.dmg){LR.lock=1;
     cbPut({k:"hit",w:o.bt.w,tn:o.bt.tg.n,tk:o.bt.tg.k,ti:o.bt.tg.id,d:o.bt.d,mv:o.bt.mv,tot:LR.r+LR.mod,nat:LR.r,al:o.al?1:0,rp:o.rp?1:0,rh:o.dis?LR.r2:0});LR.cbid=S.cb.id;window.__PEND={L:LR,t:Date.now()}}
@@ -1989,7 +1990,7 @@ function pvSheet(){
    <div class="grid g3" style="grid-template-columns:repeat(4,1fr);margin-top:6px">${[-5,-1,1,5].map(d=>`<button class="btn sec" data-act="pvd" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)}</button>`).join("")}</div>
    <button class="btn" style="width:100%;margin-top:12px" data-act="dmgs">Subisco danni…</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Chiudi</button>`);
 }
-const DMG_T=[["fisico","Fisico"],["fuoco","Fuoco"],["ghiaccio","Ghiaccio"],["elettrico","Elettrico"],["magico","Magico"],["veleno","Veleno"],["altro","Altro"]];
+const DMG_T=[["fisico","Fisico"],["fuoco","Fuoco"],["ghiaccio","Ghiaccio"],["elettrico","Elettrico"],["acqua","Acqua"],["aria","Aria"],["oscuro","Oscuro (magia oscura)"],["vuoto","Vuoto"],["magico","Magico"],["veleno","Veleno"],["altro","Altro"]];
 function dmgOwn(id){const x=ITX[id]||{};return S.inv.findIndex(e=>e.id===id&&e.on!==false&&(e.ch==null?(x.ch||1):e.ch)>0)}
 function dmgUse(id,nm,pw){const i=dmgOwn(id);if(i<0)return;const e=S.inv[i],x=ITX[id]||{};e.ch=(e.ch==null?(x.ch||1):e.ch)-1;try{cbPut({k:"mxu",nm,pw})}catch(_e){}save()}
 function dmgSheet(){showSheet(`<h2 style="text-align:center">Subisco danni</h2><p class="sm mut" style="text-align:center">Scrivi i danni e il tipo: l'app applica da sola riduzioni, resistenze, scudi e oggetti.</p>
@@ -2039,18 +2040,20 @@ function dmgFinal(Q){closeSheet();const L=[],W=S.inv.filter(e=>e.on!==false).map
   if(Q.blk){n=0;imm=Q.blk+": attacco annullato"}
   else{
   if(t==="magico"&&has("m_tunica")){n=0;imm="Tunica della Protezione Eterna: immune ai danni magici";if(Math.random()<.5)imm+=" · 50%: l'incantesimo viene riflesso!"}
+  if(t==="vuoto"&&has("m_galassia")){n=0;imm="Anello della Galassia Silente: immune ai danni da vuoto"}
   if(n>0){const add=(c,v,nm)=>{if(c)L.push([nm,v])};
    add(has("m_guantires"),1,"Guanti della Resistenza");add(has("m_scudoocchio"),1,"Scudo dell'Occhio Rosso");add(has("m_scudoghiaccio"),1,"Scudo del Drago di Ghiaccio");add(has("m_armanime"),2,"Armatura delle Anime Riflesse");
    add(t==="magico"&&has("a_magica"),2,"Armatura magica");
    add(t==="fuoco"&&has("s_fuoco"),3,"Scudo del fuoco");add(t==="fuoco"&&has("a_fuoco"),3,"Armatura del fuoco");add((t==="fuoco"||t==="ghiaccio")&&has("n_spilla_della_resistenza"),1,"Spilla della Resistenza");
    add(t==="ghiaccio"&&has("s_ghiaccio"),3,"Scudo di ghiaccio");add(t==="ghiaccio"&&has("a_gelo"),3,"Armatura del gelo");add(t==="ghiaccio"&&has("m_mantgelo"),1,"Mantello del Gelo Eterno");
    add(Q.u&&has("a_sacra"),5,"Armatura sacra");
-   add(S.race==="Nano"&&/fuoco|ghiaccio|elettrico/.test(t),2,"Resistenza del Nano");add(S.race==="Tiefling"&&t==="fuoco",2,"Resistenza del Tiefling");
+   add(S.race==="Nano"&&/fuoco|ghiaccio|elettrico|acqua|aria/.test(t),2,"Resistenza del Nano");add(S.race==="Tiefling"&&(t==="fuoco"||t==="oscuro"),2,"Resistenza del Tiefling");add(has("n_amuleto_del_guardiano"),1,"Amuleto del Guardiano");
    add(C.abs.includes("Resistenza Fisica")&&(t==="fisico"||t==="magico"),1,"Resistenza Fisica");
    Object.keys(f).forEach(k=>{const d=FXN[k];if(d&&d.red)L.push([k,d.red]);if(k==="Guardia Divina")L.push([k,3])});
    const tot=L.reduce((a,x)=>a+x[1],0);n=Math.max(0,n-tot);
    if(t==="magico"&&S.inv.some(e=>e.id==="m_ciondolo"&&e.on!==false&&e.pw===18)){n=Math.ceil(n/2);L.push(["Anima Resistente","metà"])}
    if(f["Invulnerabilità"]){n=Math.ceil(n/2);L.push(["Invulnerabilità","metà"])}else if(t==="fuoco"&&f["Resistenza al Fuoco"]){n=Math.ceil(n/2);L.push(["Resistenza al Fuoco","metà"])}}}
+  {const si=S.inv.findIndex(e=>e.id==="n_scarabeo_protettivo"&&e.on!==false);if(t==="magico"&&n>0&&si>=0){const se=S.inv[si],rem=se.scar==null?10:se.scar,a=Math.min(n,rem);n-=a;se.scar=rem-a;L.push(["Scarabeo Protettivo","assorbe "+a]);if(se.scar<=0){S.inv.splice(si,1);try{fixEquip()}catch(_e){}L.push(["Scarabeo Protettivo","si rompe"])}}}
   const before=pvNow();if(n>0)setPV(before-n);
   let post="";try{post=dmgPost(Q,n)}catch(e){}
   const rf=Q.rfOk?Math.floor(Q.n/2):0;
@@ -2482,7 +2485,7 @@ function cnSheet(){
 function cnToggle(k){
   if(btOn()){toast("In battaglia le condizioni le mette il Master.");return}
   S.cond=S.cond||{};
-  if(k==="Spaventato"&&S.fx&&S.fx.Coraggio&&!S.cond[k]){toast("Sei immune alla paura (Pozione del Coraggio).");return}
+  if(k==="Spaventato"&&((S.fx&&S.fx.Coraggio)||S.inv.some(e=>(e.id==="o_elmo"||e.id==="n_amuleto_del_coraggio")&&e.on!==false))&&!S.cond[k]){toast("Sei immune alla paura.");return}
   if(k==="Avvelenato"&&S.immVen&&!S.cond[k]){toast("Sei protetto dal veleno fino al riposo lungo.");return}
   if(S.cond[k]){delete S.cond[k];toast(k+": tolto.")}
   else{S.cond[k]={by:"giocatore",t:1,r:0};toast("Condizione: "+k+".")}
@@ -2579,6 +2582,8 @@ function act(a,el,ev){
   case "dmgrf":{const Q=window.__dmQ;if(!Q)break;dmgUse("s_riflettente","Scudo riflettente","Riflette il 50%");Q.rfOk=1;Q.st=99;dmgFlow(Q);break}
   case "pvd":setPV(pvNow()+num(d.d));vib(8);try{scnRender()}catch(e){}break;
   case "rest":rest(d.t);break;
+  case "bny":case "bnn":{const o=window.__bnO;window.__bnO=null;closeSheet();if(!o)break;if(a==="bny"&&S.fx&&S.fx["Benedizione Divina"]){delete S.fx["Benedizione Divina"];o.mod=(o.mod||0)+2;o.sub=(o.sub?o.sub+" · ":"")+"Benedizione Divina +2";save();render(1)}doRoll({...o,bnAsk:1});break}
+  case "bnroll":if(LR&&!LR.lock&&S.fx&&S.fx["Benedizione Divina"]){delete S.fx["Benedizione Divina"];LR.mod=(LR.mod||0)+2;LR.sub=(LR.sub?LR.sub+" · ":"")+"Benedizione Divina +2";LR.bnU=1;save();render(1);renderRoll()}break;
   case "dcd":if(LR){LR.dc=(LR.dc==null?(LR.kind==="hit"?10:9):LR.dc)+num(d.d);if(LR.kind==="hit")S.tdc=LR.dc;renderRoll();save()}break;
   case "dcset":if(LR){LR.dc=num(d.v);renderRoll()}break;
   case "reroll":if(LR&&LR.kind!=="hit"&&!LR.lock&&!LR.init)doRoll({...LR,dm:null});break;
@@ -3824,7 +3829,7 @@ const BOOKS={"libro-regole": {"title": "Libro delle Regole", "pages": 49, "pdf":
 function masterData(){
   C=calc();const it=x=>ITEMS[x.id]||{};
   const d={v:1,t:Date.now(),cn:S.cond||{},iv:S.immVen?1:0,ev:S.ev||null,cb:S.cb||null,bo:btOn()?1:0,ac:btOn()&&isMine()?{k:bk(),a:actDone()||"",t:S.act&&S.act.key===actKey()&&S.act.atk?1:0}:null,ca:(S.inv||[]).map(e=>{const x=xInfo(itm(e));return x&&x.ch?{id:e.id,n:itm(e).name,c:e.ch==null?x.ch:e.ch,m:x.ch}:null}).filter(o=>o&&o.c<o.m),fx:Object.fromEntries(fxList().map(n=>[n,{t:S.fx[n].t,s:FXN[n].s}])),n:S.name||"Senza nome",r:S.race,c:S.cls,sx:S.sex||"m",l:C.lvl,from:S.start||"",
-    pv:[pvNow(),C.pvMax],dc:C.prot,da:(C.armor?C.armor.prot:0)+(C.shield?C.shield.prot:0)+(C.abito?C.abito.prot:0),dm:(S.inv.some(e=>e.id==="m_globo"&&e.on!==false)?2:0),dr:(S.inv.some(e=>e.id==="n_bracciale_dello_scudo"&&e.on!==false)?1:0),vel:C.vel,g:S.gold|0,
+    pv:[pvNow(),C.pvMax],dc:C.prot,da:(C.armor?C.armor.prot:0)+(C.shield?C.shield.prot:0)+(C.abito?C.abito.prot:0),dm:(S.inv.some(e=>e.id==="m_globo"&&e.on!==false)?2:0),dr:(S.inv.some(e=>e.id==="n_bracciale_dello_scudo"&&e.on!==false)?1:0),imf:(S.inv.some(e=>(e.id==="o_elmo"||e.id==="n_amuleto_del_coraggio")&&e.on!==false)?1:0),vel:C.vel,g:S.gold|0,
     st:STATS.map(([k,nm])=>[nm,shownStat(k),C.st[k].mod]),
     w:weapons().map(x=>[x.name,x.dmg,hitBonus(x),dmgBonus(x),x.kind==="d"?(x.range||0):-1]),
     inv:(S.inv||[]).map(x=>[it(x).name||x.id,x.qty||1,x.on!==false?1:0,it(x).code||""]),
