@@ -1898,7 +1898,7 @@ function doRoll(o){
   if(o.bt&&o.dmg&&!o.bnAsk&&S.fx&&S.fx['Benedizione Divina']){window.__bnO=o;showSheet(`<h2 style="text-align:center">Benedizione Divina</h2><p class="sm mut" style="text-align:center">Vuoi usare il +2 su questo tiro per colpire?</p><button class="btn" style="width:100%;margin-top:10px" data-act="bny">Sì, +2 a questo tiro</button><button class="btn sec" style="width:100%;margin-top:8px" data-act="bnn">No, lo tengo</button>`);return}
   LR={...o,r:rnd(20)};if(o.dis){const r2=rnd(20);LR.r2=Math.max(LR.r,r2);LR.r=Math.min(LR.r,r2)}
   if(o.bt&&o.dmg){LR.lock=1;
-    cbPut({k:"hit",w:o.bt.w,tn:o.bt.tg.n,tk:o.bt.tg.k,ti:o.bt.tg.id,d:o.bt.d,mv:o.bt.mv,tot:LR.r+LR.mod,nat:LR.r,al:o.al?1:0,rp:o.rp?1:0,rh:o.dis?LR.r2:0});LR.cbid=S.cb.id;window.__PEND={L:LR,t:Date.now()}}
+    cbPut({k:"hit",w:o.bt.w,tn:o.bt.tg.n,tk:o.bt.tg.k,ti:o.bt.tg.id,d:o.bt.d,mv:o.bt.mv,tot:LR.r+LR.mod,nat:LR.r,al:o.al?1:0,rp:o.rp?1:0,rh:o.dis?LR.r2:0,mp:S.mp?1:0});if(S.mp){S.mp=0;S.used["Mira Perfetta"]=true;try{save()}catch(_e){}}LR.cbid=S.cb.id;window.__PEND={L:LR,t:Date.now()}}
   vib(18);FXR.open();
 }
 const modTxt=n=>n?` ${n>0?"+":"−"} ${Math.abs(n)}`:"";
