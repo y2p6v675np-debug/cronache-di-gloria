@@ -1138,7 +1138,7 @@ const tail=(l,v)=>{const t=String(v??"").trim();return t&&!/^\d+$/.test(t)&&t!==
 function vCodici(){
   const q=S.q.toLowerCase();
   const RB=[["Comune","Comuni","fino a 15 MO"],["Non comune","Non comuni","da 20 a 200 MO"],["Raro","Rari","da 300 a 900 MO"],["Molto raro","Molto rari","da 1.000 a 3.000 MO"],["Leggendario","Leggendari","da 3.500 MO in su e ricompense dei boss"]];
-  const mq=i=>!q||(i.name+" "+(i.desc||"")+" "+i.code).toLowerCase().includes(q);
+  const qn=q.replace(/\s+/g,""),mq=i=>{if(!q)return true;const h=(i.name+" "+(i.desc||"")+" "+i.code).toLowerCase();return h.includes(q)||h.replace(/\s+/g,"").includes(qn)};
   const nR=r=>ITEMS.filter(i=>i.rar===r&&mq(i)).length;
   let RK=RB.some(b=>b[0]===S.rk)?S.rk:"Comune";
   if(q&&nR(RK)===0){const o=RB.find(b=>nR(b[0])>0);if(o)RK=o[0]}
