@@ -965,7 +965,7 @@ function renderRollNew(){
     n.className='fxn pop '+nat;n.textContent=tot;
     b.innerHTML=`d20 <b>${o.r}</b>${o.mod?` ${sg(o.mod)}`:''}${o.sub?` · ${esc(o.sub)}`:''}`;
     v.className='fxv '+(rs&&!rs.gone?(rs.hit?(rs.crit?'cr':'ok'):'ko'):'');
-    v.textContent=rs?(rs.gone?"Il bersaglio non è più nello scontro":rs.hit?(rs.crit?"20 naturale! Colpito, danno doppio: ":"Colpito! ")+rs.n+" danni a "+rs.tn:"Mancato"):"Tiro inviato al Master… attendi l'esito";
+    v.textContent=rs?(rs.gone?"Il bersaglio non è più nello scontro":rs.hit?(rs.crit?"20 naturale! Colpito, danno doppio: ":"Colpito! ")+rs.n+" danni a "+rs.tn:"Mancato"):"Tiro inviato al Master… il Master decide l'esito";
     c.innerHTML=`<div class="fxrow"><button class="fxbt pri" data-act="close">${rs?"Chiudi":"Chiudi e aspetta"}</button></div>`;return}
   const tot=o.r+o.mod,[vc,vt]=verdict(o),nat=o.r===20?'crit':o.r===1?'fumble':'';
   const dcLabel=o.kind==='hit'?'DC del bersaglio':o.kind==='magia'?'DC incantesimo':'DC della prova';
