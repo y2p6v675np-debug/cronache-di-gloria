@@ -1536,7 +1536,7 @@ function lampBanner(){
   return `<div class="note" style="border-color:var(--brass)"><b>Le quattro Lampade dei Geni</b><p class="sm" style="margin:6px 0 10px">Le hai tutte nello zaino. Vuoi riunirle in questo luogo?</p><button class="btn" style="width:100%" data-act="lamps">Riunisci le lampade</button></div>`}
 function lampAsk(){showSheet(`<h2 style="text-align:center">Riunire le lampade?</h2><p class="sm mut" style="text-align:center">Le quattro gemme si staccano, i Geni escono e si fondono in uno solo. Quello che succede dopo lo decide il Master.</p><div class="grid g2" style="margin-top:14px"><button class="btn" data-act="lampsgo">Sì, riuniscile</button><button class="btn sec" data-act="close">No</button></div>`)}
 function lampGo(){
-  try{snd("lamps")}catch(e){}closeSheet();S.ev={id:Date.now(),item:"le quattro Lampade (Genio Supremo)",dmg:0,tipo:"",heal:0,cond:"",area:0,note:"Riunisce le quattro Lampade",tg:null,fxn:""};save();
+  try{snd("lamps")}catch(e){}closeSheet();S.ev={id:Date.now(),item:"le quattro Lampade (Genio Supremo)",dmg:0,tipo:"",heal:0,cond:"",area:0,note:"Riunisce le quattro Lampade: ora sono scomparse. Decidi tu dove e quando ricompaiono nel mondo.",tg:null,fxn:""};save();
   try{if(navigator.vibrate)navigator.vibrate([40,60,40,60,120])}catch(e){}
   const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1),cx=W/2,cy=H*.43;
@@ -1567,7 +1567,7 @@ function lampGo(){
       c.fillStyle="rgba("+Math.min(255,col[0]*lit+40)+","+Math.min(255,col[1]*lit+40)+","+Math.min(255,col[2]*lit+40)+",.88)";c.fill();
       if(sh>.04){c.fillStyle="rgba(255,255,255,"+Math.min(.7,sh)+")";c.fill()}
       c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1.2;c.stroke()});c.restore()};
-  const close=()=>{const was=done;done=true;ov.remove();if(!was){try{const L=["m_lampada_rossa","m_lampada_bianca","m_lampada_blu","m_lampada_verde"];S.inv=S.inv.filter(e=>!L.includes(e.id));fixEquip();save();render(1);toast("Le quattro Lampade sono scomparse: ricompariranno altrove. Il Master decide cosa succede.")}catch(_e){}}};
+  const close=()=>{const was=done;done=true;ov.remove();if(!was){try{const L=["m_lampada_rossa","m_lampada_bianca","m_lampada_blu","m_lampada_verde"];S.inv=S.inv.filter(e=>!L.includes(e.id));fixEquip();save();render(1);toast("Le quattro Lampade sono scomparse. Nessuno sa dove ricompariranno: lo sa solo il Master.")}catch(_e){}}};
   ov.addEventListener("click",()=>{if(performance.now()-t0>1500)close()});
   (function f(now){if(done)return;const t=(now-t0)/T;if(t>=1){close();return}c.clearRect(0,0,W,H);
     const bg=t<.08?t/.08:t>.93?(1-t)/.07:1;c.fillStyle="rgba(6,4,14,"+.9*bg+")";c.fillRect(0,0,W,H);
