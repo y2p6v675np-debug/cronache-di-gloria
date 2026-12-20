@@ -1319,7 +1319,7 @@ function vScontro0(){
   const rows=f.map(c=>`<div class="fr frt${S.on&&c.id===S.cur?" cur":""}${__pvd(c).k}">${__pvd(c).n}${fThumb(c)}
     <button class="fi" data-act="finit" data-id="${c.id}" aria-label="Iniziativa">${c.init?c.init:"–"}</button>
     <button class="fn" data-act="fdet" data-id="${c.id}">${fName(c)}${S.pap&&c.hid?' <span class="xs mut">(invisibile)</span>':""}</button>
-    <div class="fp"><button class="sq" data-act="fpv" data-id="${c.id}" data-d="-1" aria-label="Meno 1 PV">−</button><button class="fpv" data-act="fpvset" data-id="${c.id}">${c.pv}</button><button class="sq" data-act="fpv" data-id="${c.id}" data-d="1" aria-label="Più 1 PV">+</button></div>
+    <div class="fp"><button class="sq" data-act="fpv" data-id="${c.id}" data-d="-1" aria-label="Meno 1 PV">−</button><button class="fpv" data-act="fpvset" data-id="${c.id}">${c.pv}${(c.pl||c.cid)&&c.max>c.pv?`<span class="xs mut" style="font-weight:400">/${c.max}</span>`:""}</button><button class="sq" data-act="fpv" data-id="${c.id}" data-d="1" aria-label="Più 1 PV">+</button></div>
     <button class="fx" data-act="rmf" data-id="${c.id}" aria-label="Togli ${esc(c.n)}">✕</button></div>`).join("");
   return `${evCardsHtml()}<section class="card"><h2>${S.pap?"Scontro cartaceo":"Scontro digitale"}</h2>
    <p class="xs mut" style="margin:0 0 8px">${S.pap?"<b>Cartaceo</b>: sulle schede non compare la battaglia. Qui gestisci solo nemici, PV e dettagli; mappa, turni e danni li fai al tavolo.":"<b>Digitale</b>: si combatte tutti col telefono, con dadi, danni e turni automatici."}</p>

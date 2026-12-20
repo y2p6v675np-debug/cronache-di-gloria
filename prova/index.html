@@ -2227,7 +2227,7 @@ function tabMag(){
     if(L===1)return `<h3>Livello 1 · già sbloccati</h3>${opts.map(s=>card(s,"yes")).join("")}`;
     const sel=[].concat(ch[L]||[]).filter(n=>opts.some(s=>s.n===n));if(!sel.length)pending++;
     return `<h3>Livello ${L} · ${sel.length?(sel.length>1?"entrambe sbloccate":"scelta fatta"):"scegline una"}</h3>${opts.map(s=>card(s,sel.length?(sel.includes(s.n)?"yes":"no"):"pick")).join("")}`}).join("");
-  const xs=XSP[S.cls].map(s=>{const on=S.xsp.includes(s.n);
+  const xs=XSP[S.cls].map(s=>{const on=S.xsp.includes(s.n)&&s.lv<=maxL;
     return `<div class="tog"><div class="main"><div class="name">${esc(s.n)} <span class="chip">Liv. ${s.lv} · DC ${s.dc}</span></div><div class="xs mut">${esc(s.e)}</div></div>${on?`<button class="btn sm" data-act="cast" data-n="${esc(s.n)}">Lancia</button>`:""}${sw("xsp",`data-n="${esc(s.n)}"`,on,"Appresa: "+s.n)}</div>`}).join("");
   const dct=Object.entries(D.dct).map(([l,v])=>`<tr><td>${l}</td><td><b>${v.dc}</b></td><td class="mut">${esc(v.note)}</td></tr>`).join("");
   return `<section class="card"><h2>${mago?"Incantesimi del Mago":"Incantesimi del Chierico"}</h2>
@@ -2687,7 +2687,7 @@ document.addEventListener("change",ev=>{
   case "mp":if(el.checked&&S.used["Mira Perfetta"]){toast("Già usata: torna dopo il riposo.");render(1);return}S.mp=el.checked?1:0;save();render(1);return;
   case "isp":S.isp=el.checked;save();render(1);return;
   case "used":S.used[d.n]=el.checked;break;
-  case "xsp":S.xsp=el.checked?[...new Set([...S.xsp,d.n])]:S.xsp.filter(x=>x!==d.n);save();render(1);return;
+  case "xsp":{const _s=(XSP[S.cls]||[]).find(x=>x.n===d.n),_mx=Math.min(10,C.lvl+(S.cls==="Mago"?C.extraSp:0));if(el.checked&&_s&&_s.lv>_mx){toast("«"+d.n+"» richiede il livello "+_s.lv+": per ora puoi arrivare al livello "+_mx+".");render(1);return}}S.xsp=el.checked?[...new Set([...S.xsp,d.n])]:S.xsp.filter(x=>x!==d.n);save();render(1);return;
   case "wear":wear(num(d.i),el.checked);return;
   case "hand":takeHand(num(d.i),el.checked);return;
   case "prace":S.pr=el.value;return;
