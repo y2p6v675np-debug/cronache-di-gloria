@@ -3035,7 +3035,7 @@ async function cloudGet(){
     if(have){if(have!==ROSTER.cur)switchChar(have);S=o}
     else if(S.blank){S=o}
     else{save();const nid=newId();ROSTER.ids.push(nid);ROSTER.cur=nid;S=o;saveRoster()}
-    try{localStorage.setItem(CK(ROSTER.cur),JSON.stringify(S))}catch(e){}hreset();
+    try{localStorage.setItem(CK(ROSTER.cur),JSON.stringify(S))}catch(e){}hreset();try{pinErr("")}catch(_e){}
     closeSheet();try{const ch=document.getElementById("chars");if(ch)ch.classList.remove("on")}catch(e){}
     C=calc();render();toast(`Bentornato, ${S.name}!`);CST={busy:false,err:"",at:+doc.updated||0};updCloud()}
   catch(e){pinErr(e.code==="OFFLINE"?"Serve la connessione a internet. Riprova.":"Non riesco a collegarmi. Riprova tra poco.")}}
