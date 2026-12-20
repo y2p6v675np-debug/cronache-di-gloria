@@ -2209,7 +2209,7 @@ function tabBatt(){
   return `${cnCard()}<section class="card"><h2>Attacchi</h2>${wl}
     <p class="xs mut" style="margin-top:8px">Il tiro per colpire è d20 + bonus di oggetti e abilità (mai la caratteristica). Il pareggio con la DC non colpisce. Un 20 naturale colpisce sempre e fa danno doppio; un 1 naturale è un fallimento. Con 20 e con 1 il Master decide che cosa succede. Un nemico che si allontana dal corpo a corpo ti dà un'azione di opportunità: un solo tiro per colpirlo.</p></section>
    ${cls}
-   <section class="card"><h2>Abilità avanzate</h2>${ab||`<div class="empty">Dal livello 3 scegli un'abilità avanzata nella scheda Crescita.</div>`}</section>
+   <section class="card"><h2>Abilità avanzate</h2>${ab||`<div class="empty">${C.lvl<3?"Dal livello 3 scegli un'abilità avanzata nella scheda Crescita.":"Nessuna abilità avanzata scelta."}</div>`}</section>
    `;
 }
 /* ---------- MAGIA ---------- */
