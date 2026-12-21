@@ -1965,7 +1965,7 @@ function rollAttack(i){
   const w=weapons().find(x=>x.i===i);if(!w)return;orcAuto();
   const hb=hitBonus(w),db=dmgBonus(w);
   const dmgExpr=w.dmg+(db?(db>0?"+":"-")+Math.abs(db):"");
-  doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:S.tdc,sub:(S.cond&&S.cond.Accecato?"accecato: −3 a colpire":hb?"bonus a colpire":"nessun bonus a colpire"),dmg:{expr:dmgExpr,label:"Danni"}});
+  const mpU=!!S.mp;if(mpU){S.mp=0;S.used["Mira Perfetta"]=true;save();setTimeout(()=>{try{render(1)}catch(_e){}},60)}doRoll({title:`Colpire · ${w.name}`,mod:hb,kind:"hit",dc:mpU?null:S.tdc,sub:mpU?"Mira Perfetta: colpisce senza guardare la DC, dillo al Master":(S.cond&&S.cond.Accecato?"accecato: −3 a colpire":hb?"bonus a colpire":"nessun bonus a colpire"),dmg:{expr:dmgExpr,label:"Danni"}});
 }
 function rollAttackBt(i,tg,g,need){
   const w=weapons().find(x=>x.i===i);if(!w)return;orcAuto();if(/Arco|Balestra/.test(w.name)){const a0=ammoQ();if(a0!==null){if(a0<=0){toast("Non hai più frecce: cambia arma.");return}S.am=a0-1;save()}}
