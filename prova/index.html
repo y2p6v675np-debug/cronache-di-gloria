@@ -1127,7 +1127,7 @@ const save=()=>{try{localStorage.setItem(CK(ROSTER.cur),JSON.stringify(S))}catch
 function undoLast(){if(!HIST.length)return false;const tab=S.tab,o=JSON.parse(HIST.pop());o.tab=tab;o.photo=S.photo;S=fixState(o);HLAST=hkey();HT=0;
   try{localStorage.setItem(CK(ROSTER.cur),JSON.stringify(S))}catch(e){}return true}
 hreset();
-function switchChar(id){const o=readChar(id);if(!o)return false;save();S=o;ROSTER.cur=id;saveRoster();hreset();return true}
+function switchChar(id){try{if(document.querySelector("#sheet.on"))closeSheet()}catch(_e){}const o=readChar(id);if(!o)return false;save();S=o;ROSTER.cur=id;saveRoster();hreset();return true}
 function addChar(){save();const id=newId();S=freshState(false);ROSTER.ids.push(id);ROSTER.cur=id;try{localStorage.setItem(CK(id),JSON.stringify(S))}catch(e){}saveRoster();hreset()}
 function delChar(id){try{localStorage.removeItem(CK(id))}catch(e){}ROSTER.ids=ROSTER.ids.filter(x=>x!==id);
   if(!ROSTER.ids.length){addChar();return}
@@ -2209,7 +2209,7 @@ function tabBatt(){
   return `${cnCard()}<section class="card"><h2>Attacchi</h2>${wl}
     <p class="xs mut" style="margin-top:8px">Il tiro per colpire è d20 + bonus di oggetti e abilità (mai la caratteristica). Il pareggio con la DC non colpisce. Un 20 naturale colpisce sempre e fa danno doppio; un 1 naturale è un fallimento. Con 20 e con 1 il Master decide che cosa succede. Un nemico che si allontana dal corpo a corpo ti dà un'azione di opportunità: un solo tiro per colpirlo.</p></section>
    ${cls}
-   <section class="card"><h2>Abilità avanzate</h2>${ab||`<div class="empty">${C.lvl<3?"Dal livello 3 scegli un'abilità avanzata nella scheda Crescita.":"Nessuna abilità avanzata scelta."}</div>`}</section>
+   <section class="card"><h2>Abilità avanzate</h2>${(C.abs.includes("Attacco Devastante")?armRow("dev","Attacco Devastante","Il prossimo colpo infligge il doppio dei danni (1 volta per riposo)."):"")+(C.abs.includes("Mira Perfetta")?armRow("mp","Mira Perfetta","Il prossimo attacco ignora la DC del nemico (1 volta al giorno)."):"")}${ab||`<div class="empty">${C.lvl<3?"Dal livello 3 scegli un'abilità avanzata nella scheda Crescita.":"Nessuna abilità avanzata scelta."}</div>`}</section>
    `;
 }
 /* ---------- MAGIA ---------- */
