@@ -1032,14 +1032,14 @@ document.addEventListener("click",e=>{const sb=e.target.closest&&e.target.closes
 function rollDice(expr){let tot=0,p=[];(String(expr||"").replace(/\s/g,"").match(/[+-]?[^+-]+/g)||[]).forEach(x=>{const sg=x[0]==="-"?-1:1,q=x.replace(/^[+-]/,""),m=q.match(/^(\d*)d(\d+)$/);if(m){const n=+m[1]||1,f=+m[2];let s=0,r=[];for(let k=0;k<n;k++){const v=rnd(f);r.push(v);s+=v}tot+=sg*s;p.push(`${n}d${f} [${r.join(", ")}]`)}else if(/^\d+$/.test(q)){tot+=sg*(+q);p.push(String(q))}});return p.length?{total:tot,txt:p.join(" + ")}:null}
 /* ===== SUONI sintetizzati (nessun file) ===== */
 let __ac=null;
-function sndOn(){try{return localStorage.getItem("cdg-snd")!=="0"}catch(e){return true}}
+(function(){const u=()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;__ac=__ac||new A();if(__ac.state!=="running")__ac.resume().catch(()=>{});const b=__ac.createBuffer(1,1,22050),s=__ac.createBufferSource();s.buffer=b;s.connect(__ac.destination);s.start(0)}catch(_e){}};["pointerdown","touchend","click","keydown"].forEach(e=>document.addEventListener(e,u,{capture:true,passive:true,once:true}))})();function sndOn(){try{return localStorage.getItem("cdg-snd")!=="0"}catch(e){return true}}
 function sndTog(){try{localStorage.setItem("cdg-snd",sndOn()?"0":"1")}catch(e){}return sndOn()}
 function sxPush(k){const L=(window.__sxq=(window.__sxq||[]).filter(x=>Date.now()-x.t<15000));window.__sxn=(window.__sxn||0)+1;L.push({t:Date.now(),n:window.__sxn,k});if(L.length>8)L.shift();try{rmKick()}catch(e){}}
 function padSx(L){if(!L)return;const ks=L.map(x=>x.t+"."+x.n);if(!PAD.sxS){PAD.sxS=new Set(ks);return}L.forEach((x,i)=>{if(PAD.sxS.has(ks[i]))return;PAD.sxS.add(ks[i]);if(Date.now()-x.t<20000)setTimeout(()=>{try{snd(x.k)}catch(e){}},i*180)})}
 function snd(k){
   if(!PADM){try{sxPush(k)}catch(e){}return}
   if(!sndOn())return;
-  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;__ac=__ac||new A();const a=__ac;if(a.state==="suspended")a.resume();
+  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;__ac=__ac||new A();const a=__ac;if(a.state!=="running"){a.resume().then(()=>{try{snd(k)}catch(_e){}}).catch(()=>{});return}
     const T=a.currentTime+.02,M=a.createGain();M.gain.value=.5;M.connect(a.destination);
     const tone=(f,t,d,ty,v,f2)=>{const o=a.createOscillator(),g=a.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,T+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+t+d);g.gain.setValueAtTime(0,T+t);g.gain.linearRampToValueAtTime(v,T+t+.015);g.gain.exponentialRampToValueAtTime(.0001,T+t+d);o.connect(g);g.connect(M);o.start(T+t);o.stop(T+t+d+.05)};
     const nb=(()=>{const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})();

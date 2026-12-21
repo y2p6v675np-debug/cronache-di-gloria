@@ -1230,11 +1230,11 @@ function fxPulse(x){
 }
 /* ===== SUONI sintetizzati (nessun file) ===== */
 let __ac=null;
-function sndOn(){try{return localStorage.getItem("cdg-snd")!=="0"}catch(e){return true}}
+(function(){const u=()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;__ac=__ac||new A();if(__ac.state!=="running")__ac.resume().catch(()=>{});const b=__ac.createBuffer(1,1,22050),s=__ac.createBufferSource();s.buffer=b;s.connect(__ac.destination);s.start(0)}catch(_e){}};["pointerdown","touchend","click","keydown"].forEach(e=>document.addEventListener(e,u,{capture:true,passive:true,once:true}))})();function sndOn(){try{return localStorage.getItem("cdg-snd")!=="0"}catch(e){return true}}
 function sndTog(){try{localStorage.setItem("cdg-snd",sndOn()?"0":"1")}catch(e){}return sndOn()}
 function snd(k){
   if(!sndOn())return;
-  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;__ac=__ac||new A();const a=__ac;if(a.state==="suspended")a.resume();
+  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;__ac=__ac||new A();const a=__ac;if(a.state!=="running"){a.resume().then(()=>{try{snd(k)}catch(_e){}}).catch(()=>{});return}
     const T=a.currentTime+.02,M=a.createGain();M.gain.value=.5;M.connect(a.destination);
     const tone=(f,t,d,ty,v,f2)=>{const o=a.createOscillator(),g=a.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,T+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+t+d);g.gain.setValueAtTime(0,T+t);g.gain.linearRampToValueAtTime(v,T+t+.015);g.gain.exponentialRampToValueAtTime(.0001,T+t+d);o.connect(g);g.connect(M);o.start(T+t);o.stop(T+t+d+.05)};
     const nb=(()=>{const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})();
